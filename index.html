@@ -35,9 +35,12 @@ th:first-child,td:first-child{text-align:left}th{font-weight:600}
 #pop{position:absolute;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 6px 20px #0003;display:flex;flex-wrap:wrap;gap:4px;width:230px;z-index:9}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--head);color:#fff;padding:8px 14px;border-radius:6px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+@media print{header,footer,.bar .b,.bar input,.bar select,#toast{display:none!important}body{background:#fff}}
+.hm{display:flex;gap:3px;overflow-x:auto;padding-bottom:6px}.hw{display:flex;flex-direction:column;gap:3px;align-items:center}.hc{width:16px;height:16px;border-radius:3px;display:block;background:var(--line);cursor:pointer}.hc.g{background:#4caf50}.hc.o{background:#ff9800}.hc.r{background:#e53935}.hc.h{background:var(--hol);cursor:default}.hc:not([data-a]){background:0;cursor:default}
 @media(prefers-reduced-motion:no-preference){.ed{transition:background .15s}}
 </style></head>
 <body><div id="app"></div><div id="toast" hidden></div>
+<script src="version.js"></script>
 <script src="config.js"></script>
 <script>
 (()=>{
@@ -77,7 +80,7 @@ async function load(){
  if(S.mode==='demo'){let d;try{d=JSON.parse(localStorage.getItem(LS));if(d&&d.year!==S.year)d=null}catch{d=null}d=d||seedDemo();S.techs=d.techs;S.hol=new Map(d.hol);S.ent=new Map(d.ent.map(([t,x,c])=>[K(t,x),c]));S.set=d.set;return}
  const y=S.year,[t,h,s,e]=await Promise.all([sb.from('technicians').select('*').order('sort').order('name'),sb.from('holidays').select('*'),sb.from('settings').select('*'),fetchAll(()=>sb.from('entries').select('tech_id,date,code').gte('date',add(y+'-01-01',-10)).lte('date',add(y+'-12-31',10)).order('date').order('tech_id'))]);
  if(t.error)throw t.error;S.techs=t.data;S.hol=new Map((h.data||[]).map(r=>[r.date,r.label]));(s.data||[]).forEach(r=>S.set[r.key]=r.value);S.ent=new Map(e.map(r=>[K(r.tech_id,r.date),r.code]));
- const em=S.session?.user?.email?.toLowerCase();S.me=S.techs.find(x=>x.email&&x.email.toLowerCase()===em)||null}
+ const em=S.session?.user?.email?.toLowerCase();S.me=S.techs.find(x=>x.email&&x.email.toLowerCase()===em)||null;S.swaps=S.me?(await sb.from('swaps').select('*').eq('status','pending')).data||[]:[]}
 async function run(p){try{const r=await p;if(r&&r.error)throw r.error;return r}catch(e){toast('Erreur : '+(e.message||e));await boot(true)}}
 const db={
  put(t,ds,c){for(const d of ds)c?S.ent.set(K(t,d),c):S.ent.delete(K(t,d));if(S.mode==='demo')return persist();
@@ -95,33 +98,40 @@ function vWeek(){const ds=[0,1,2,3,4].map(i=>add(S.ws,i)),ts=vis(),n=ds.filter(d
  const row=(lab,f)=>`<tr><td><b>${lab}</b></td>${ds.map(d=>{const c=cov(d);return c.h?'<td class=hol></td>':f(c)}).join('')}</tr>`;
  for(const t of ts)body+=`<tr><td>${esc(t.name)}<span class=tag>${t.language} · ${t.role==='HELPDESK'?'Helpdesk':t.role}</span></td>${ds.map(d=>{const h=S.hol.has(d);return h?'<td class=hol></td>':`<td class="${can(t.id)?'ed':''}" data-a=cell data-t="${t.id}" data-d="${d}">${chip(S.ent.get(K(t.id,d)))||'&nbsp;'}</td>`}).join('')}</tr>`;
  const cv=(k,m)=>c=>`<td class="${c[k].length<m?'gap':''}"><b>${c[k].length}/${m}</b><br>${pips(c[k].length,m)}<small>${esc(c[k].map(x=>x.split(' ')[0]).join(', '))}</small></td>`;
- return`<div class=bar><button class=b data-a=wk data-n=-7>‹ Précédente</button><button class=b data-a=wk data-n=0>Aujourd'hui</button><button class=b data-a=wk data-n=7>Suivante ›</button><input type=date value="${S.ws}" data-a=wgo><b>Semaine ${wk(S.ws)}</b><span class=mut>Demandé : ${n} · Affecté : ${got}</span></div>
+ return`<div class=bar><button class=b data-a=wk data-n=-7>‹ Précédente</button><button class=b data-a=wk data-n=0>Aujourd'hui</button><button class=b data-a=wk data-n=7>Suivante ›</button><input type=date value="${S.ws}" data-a=wgo><b>Semaine ${wk(S.ws)}</b><span class=mut>Demandé : ${n} · Affecté : ${got}</span><button class=b onclick="print()">Imprimer</button></div>
  <div class=card><table><thead><tr><th>Technicien</th>${ds.map(d=>`<th>${fd(d)}${S.hol.has(d)?`<small>${esc(S.hol.get(d))}</small>`:''}</th>`).join('')}</tr></thead><tbody>${body}
  ${row('Perm AM',cv('am',S.set.min_am))}${row('Perm PM',cv('pm',S.set.min_pm))}${row('Contrôle',c=>`<td class="${c.ok?'':'gap'}"><b>${c.ok?'OK':'⚠ Manque '+(c.am.length<S.set.min_am?'AM ':'')+(c.pm.length<S.set.min_pm?'PM':'')}</b></td>`)}</tbody></table></div>
  <p class=mut>Seuls les techniciens au rôle Helpdesk comptent dans la couverture. Seuls AM, PM et ALL sont des permanences.</p>`}
 
+function swCard(){if(S.mode!=='sb'||!S.me)return'';const m=S.me.id,tn=i=>esc(S.techs.find(t=>t.id===i)?.name||'?'),sw=S.swaps||[],
+ lab=x=>`${tn(x.from_tech)} ↔ ${tn(x.to_tech)} : ${S.ent.get(K(x.from_tech,x.date_from))||''} du ${fd(x.date_from)}${x.date_to?` contre ${fd(x.date_to)}`:' (cession)'}`,
+ row=(x,b)=>`<div class=row style="cursor:default"><span>${lab(x)}</span><span>${b}</span></div>`,y=(x,v,l,c)=>`<button class="b ${c}" data-a=swa data-id=${x.id} data-y=${v}>${l}</button>`;
+ return`<div class=card><b>Échanges de permanences</b>${sw.filter(x=>x.to_tech===m).map(x=>row(x,y(x,1,'Accepter','p')+' '+y(x,0,'Refuser',''))).join('')}${sw.filter(x=>x.from_tech===m).map(x=>row(x,y(x,0,'Annuler',''))).join('')}
+ <div class=bar style="margin-top:8px"><span>Ma permanence du</span><input type=date id=sw_d1><span>avec</span><select id=sw_to>${vis().filter(t=>t.id!==m).map(t=>`<option value=${t.id}>${esc(t.name)}</option>`).join('')}</select><span>contre sa perm du (facultatif)</span><input type=date id=sw_d2><button class="b p" data-a=swp>Proposer</button></div></div>`}
 function vYear(){const ts=vis();if(!ts.find(t=>t.id===S.tech))S.tech=(S.me&&S.me.id)||ts[0]?.id;const y=S.year,ro=!can(S.tech);
  const pal=Object.keys(CODES).map(c=>`<button class="chip ${S.brush===c?'on':''}" style="--c:${CODES[c][1]}" data-a=brush data-c="${c}" title="${CODES[c][0]}">${c}</button>`).join('')+`<button class="b ${S.brush==='-'?'on':''}" data-a=brush data-c="-">Effacer</button>`;
  const mo=m=>{const f=`${y}-${p2(m)}-01`;let h='',d=mon(f);const end=I(new Date(Date.UTC(y,m,0)));for(;d<=end;d=add(d,7)){h+=`<tr><td class=wl data-a=wkpaint data-d="${d}">S${wk(d)}</td>`;for(let i=0;i<5;i++){const x=add(d,i);if(x.slice(5,7)!==p2(m)){h+='<td></td>';continue}const c=S.ent.get(K(S.tech,x));h+=S.hol.has(x)?`<td class="d hol" title="${esc(S.hol.get(x))}"><i>${+x.slice(8)}</i></td>`:`<td class="d${c?' k':''}" data-d="${x}" style="--c:${c?CODES[c][1]:'var(--surf)'}"><i>${+x.slice(8)}</i>${c||''}</td>`}h+='</tr>'}
   return`<div class=card><b>${MN[m-1]}</b><table><thead><tr><th></th>${DN.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table></div>`};
- return`<div class=bar><select data-a=tsel>${ts.map(t=>`<option value="${t.id}" ${t.id===S.tech?'selected':''}>${esc(t.name)}</option>`).join('')}</select>${ro?'<span class=mut>Lecture seule</span>':'<span class=mut>Choisissez un code puis cliquez ou glissez sur les jours ; cliquez sur « S » pour remplir la semaine.</span>'}</div>
+ return`${swCard()}<div class=bar><select data-a=tsel>${ts.map(t=>`<option value="${t.id}" ${t.id===S.tech?'selected':''}>${esc(t.name)}</option>`).join('')}</select>${ro?'<span class=mut>Lecture seule</span>':'<span class=mut>Choisissez un code puis cliquez ou glissez sur les jours ; cliquez sur « S » pour remplir la semaine.</span>'}</div>
  ${ro?'':`<div class="bar pal">${pal}</div>`}<div class=months>${[...Array(12)].map((_,i)=>mo(i+1)).join('')}</div>`}
 
 function vSum(){const a=S.per?`${S.year}-${p2(S.per)}-01`:`${S.year}-01-01`,z=S.per?I(new Date(Date.UTC(S.year,S.per,0))):`${S.year}-12-31`,cs=Object.keys(CODES),T={};
  for(const t of vis())T[t.id]=Object.fromEntries(cs.map(c=>[c,0]));
  for(const[k,c]of S.ent){const[t,d]=k.split('|');if(T[t]&&d>=a&&d<=z&&dow(d)<5&&!S.hol.has(d))T[t][c]++}
  const tot=Object.fromEntries(cs.map(c=>[c,0]));let g=0;
- const rows=vis().map(t=>{const r=T[t.id],s=r.AM+r.PM+r.ALL;g+=s;cs.forEach(c=>tot[c]+=r[c]);return`<tr><td>${esc(t.name)}</td>${cs.map(c=>`<td>${r[c]||''}</td>`).join('')}<td><b>${s}</b></td></tr>`}).join('');
- return`<div class=bar><select data-a=per><option value=0>Année ${S.year}</option>${MN.map((m,i)=>`<option value=${i+1} ${S.per==i+1?'selected':''}>${m}</option>`).join('')}</select></div>
- <div class=card><table><thead><tr><th>Technicien</th>${cs.map(c=>`<th>${chip(c)}</th>`).join('')}<th>Total perms<small>AM+PM+ALL</small></th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${cs.map(c=>`<td><b>${tot[c]}</b></td>`).join('')}<td><b>${g}</b></td></tr></tbody></table></div>`}
+ const hd=t=>{const r=T[t.id];return r.AM+r.PM+2*r.ALL},hs=vis().filter(t=>t.role==='HELPDESK'),avg=hs.length?hs.reduce((a,t)=>a+hd(t),0)/hs.length:0;
+ const rows=vis().map(t=>{const r=T[t.id],s=r.AM+r.PM+r.ALL;g+=s;cs.forEach(c=>tot[c]+=r[c]);return`<tr><td>${esc(t.name)}</td>${cs.map(c=>`<td>${r[c]||''}</td>`).join('')}<td><b>${s}</b></td><td>${hd(t)}</td><td>${t.role==='HELPDESK'?`<span class=chip style="--c:${Math.abs(hd(t)-avg)<=Math.max(2,avg*.15)?'#C6E0B4':hd(t)>avg?'#F8CBAD':'#BDD7EE'}">${hd(t)-avg>=0?'+':''}${(hd(t)-avg).toFixed(1)}</span>`:''}</td></tr>`}).join('');
+ return`<div class=bar><select data-a=per><option value=0>Année ${S.year}</option>${MN.map((m,i)=>`<option value=${i+1} ${S.per==i+1?'selected':''}>${m}</option>`).join('')}</select><button class=b data-a=csv>Exporter CSV</button></div>
+ <div class=card><table><thead><tr><th>Technicien</th>${cs.map(c=>`<th>${chip(c)}</th>`).join('')}<th>Total perms<small>AM+PM+ALL</small></th><th>Demi-j.<small>AM+PM+2×ALL</small></th><th>vs moyenne<small>${avg.toFixed(1)}</small></th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${cs.map(c=>`<td><b>${tot[c]}</b></td>`).join('')}<td><b>${g}</b></td><td></td><td></td></tr></tbody></table></div>`}
 
 function vAlert(){const out=[],t0=today();for(let d=`${S.year}-01-01`;d<=`${S.year}-12-31`;d=add(d,1)){if(dow(d)>4||(S.up&&d<t0))continue;const c=cov(d);if(!c.h&&!c.ok)out.push([d,c])}
- return`<div class=bar><label><input type=checkbox data-a=up ${S.up?'checked':''}> Seulement à venir</label><b>${out.length} jour(s) sous le minimum (AM ≥ ${S.set.min_am}, PM ≥ ${S.set.min_pm})</b></div>
+ S._out=out.map(x=>x[0]);return`<div class=bar><label><input type=checkbox data-a=up ${S.up?'checked':''}> Seulement à venir</label>${mgr()?'<button class="b p" data-a=sug>Proposer un planning</button>':''}<b>${out.length} jour(s) sous le minimum (AM ≥ ${S.set.min_am}, PM ≥ ${S.set.min_pm})</b></div>${S.sug?sugCard():''}
  <div class=card>${out.map(([d,c])=>`<div class=row data-a=goto data-d="${d}"><b>${fd(d)} · S${wk(d)}</b><span>AM ${c.am.length}/${S.set.min_am} · PM ${c.pm.length}/${S.set.min_pm}</span></div>`).join('')||'<span class=mut>Aucun manque de couverture.</span>'}</div>`}
 
 function vAdmin(){if(!mgr())return'<p class=mut>Réservé aux responsables.</p>';
  const sel=(v,o)=>o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
  return`<div class=card><b>Minimums par jour</b><div class=bar style="margin-top:8px">AM <input type=number min=0 style="width:60px" value=${S.set.min_am} data-a=set data-k=min_am> PM <input type=number min=0 style="width:60px" value=${S.set.min_pm} data-a=set data-k=min_pm></div></div>
+ <div class=card><b>Verrouillage</b><div class=bar style="margin-top:8px">Verrouillé jusqu'au <input type=date value="${S.set.lock_until||''}" data-a=set data-k=lock_until><span class=mut>(les responsables peuvent toujours modifier)</span>${S.mode==='sb'?'<button class=b data-a=hist>Afficher l\'historique</button>':''}</div>${S.hist?S.hist.map(h=>`<div class=row style="cursor:default"><span>${new Date(h.at).toLocaleString('fr-BE')} · ${esc(h.by_name||'?')}</span><span>${esc(S.techs.find(t=>t.id===h.tech_id)?.name||'')} ${h.date} : ${h.old_code||'∅'} → ${h.new_code||'∅'}</span></div>`).join(''):''}</div>
  <div class=card><b>Équipe</b><table><thead><tr><th>Nom</th><th>Langue</th><th>Rôle</th><th>E-mail (connexion)</th><th>Resp.</th><th>Actif</th><th></th></tr></thead><tbody>${S.techs.map(t=>`<tr><td><input value="${esc(t.name)}" data-a=tf data-id="${t.id}" data-f=name></td><td><select data-a=tf data-id="${t.id}" data-f=language>${sel(t.language,['FR','NL'])}</select></td><td><select data-a=tf data-id="${t.id}" data-f=role>${sel(t.role,['HELPDESK','AMG','OTHER'])}</select></td><td><input type=email value="${esc(t.email)}" data-a=tf data-id="${t.id}" data-f=email></td><td><input type=checkbox ${t.is_manager?'checked':''} data-a=tf data-id="${t.id}" data-f=is_manager></td><td><input type=checkbox ${t.active?'checked':''} data-a=tf data-id="${t.id}" data-f=active></td><td><button class=b data-a=rmt data-id="${t.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>
  <div class=bar style="margin-top:8px"><input id=nn placeholder="Nom Prénom"><button class="b p" data-a=addt>Ajouter</button></div></div>
  <div class=card><b>Jours fériés ${S.year}</b><div class=bar style="margin-top:8px"><input type=date id=hd><input id=hl placeholder="Libellé"><button class="b p" data-a=addh>Ajouter</button><button class=b data-a=genh>Générer les jours fériés belges</button></div>
@@ -129,19 +139,30 @@ function vAdmin(){if(!mgr())return'<p class=mut>Réservé aux responsables.</p>'
 
 function vLogin(){return`<div class=card style="max-width:380px;margin:40px auto"><b>Connexion</b><p class=mut>Entrez votre e-mail professionnel : vous recevrez un lien de connexion.</p><div class=bar><input id=em type=email value="${esc(S.email)}" placeholder="prenom.nom@..." style="flex:1"><button class="b p" data-a=login>Recevoir le lien</button></div><p class=mut>Ou avec un mot de passe :</p><div class=bar><input id=pw type=password placeholder="Mot de passe" style="flex:1"><button class="b p" data-a=pwd>Se connecter</button></div><p class=mut>Si le lien ne fonctionne pas (messagerie qui le pré-ouvre), saisissez le code reçu dans le même e-mail :</p><div class=bar><input id=cd inputmode=numeric placeholder="Code" style="flex:1"><button class=b data-a=code>Valider le code</button></div>${S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:''}</div>`}
 
+function vHeat(){const y=S.year,n={g:0,o:0,r:0};let cols='';
+ for(let d=mon(`${y}-01-01`);d<=`${y}-12-31`;d=add(d,7)){let c='';for(let i=0;i<5;i++){const x=add(d,i);if(x.slice(0,4)!=y){c+='<i class=hc></i>';continue}const v=cov(x),m=v.h?-1:Math.max(0,S.set.min_am-v.am.length)+Math.max(0,S.set.min_pm-v.pm.length),k=v.h?'h':m==0?'g':m==1?'o':'r';if(!v.h)n[k]++;
+  c+=`<i class="hc ${k}" data-a=goto data-d="${x}" title="${fd(x)} — ${v.h?esc(v.h):`AM ${v.am.length}/${S.set.min_am} · PM ${v.pm.length}/${S.set.min_pm}`}"></i>`}cols+=`<div class=hw><small>${wk(d)}</small>${c}</div>`}
+ return`<div class=card><b>Couverture ${y}</b> <span class=mut>— colonne = semaine, ligne = lun→ven. Cliquez un jour pour ouvrir la semaine.</span><div class=bar style="margin:8px 0"><span class=chip style="--c:#4caf50">complet : ${n.g}</span><span class=chip style="--c:#ff9800">1 poste manquant : ${n.o}</span><span class=chip style="--c:#e53935">2+ manquants : ${n.r}</span></div><div class=hm>${cols}</div></div>`}
+function suggest(days){const hs=vis().filter(t=>t.role==='HELPDESK'),load={},sug=[];hs.forEach(t=>load[t.id]=0);
+ for(const[k,c]of S.ent){const t=k.split('|')[0];if(t in load)load[t]+=c==='ALL'?2:(c==='AM'||c==='PM')?1:0}
+ for(const d of days){const v=cov(d);for(const[sl,need]of[['AM',S.set.min_am-v.am.length],['PM',S.set.min_pm-v.pm.length]])for(let i=0;i<need;i++){
+  const taken=new Set(sug.filter(x=>x.d===d).map(x=>x.t)),c=hs.filter(t=>!S.ent.has(K(t.id,d))&&!taken.has(t.id)).sort((a,b)=>load[a.id]-load[b.id]||a.name.localeCompare(b.name))[0];
+  sug.push({d,c:sl,t:c?c.id:null});if(c)load[c.id]++}}return sug}
+const sugCard=()=>`<div class=card><b>Proposition : ${S.sug.filter(x=>x.t).length}/${S.sug.length} créneaux pourvus</b><p class=mut>Candidats : Helpdesk sans aucune saisie ce jour-là (ni congé, télétravail, etc.), le moins chargé en premier.</p>${S.sug.map(x=>`<div class=row style="cursor:default"><span>${fd(x.d)} · ${x.c}</span><span>${x.t?esc(S.techs.find(t=>t.id===x.t).name):'<i class=mut>aucun candidat libre</i>'}</span></div>`).join('')}<div class=bar style="margin-top:8px"><button class="b p" data-a=apply>Appliquer</button><button class=b data-a=nosug>Annuler</button></div></div>`;
+const clCard=()=>`<div class=card><b>Nouveautés</b>${CHANGELOG.map(c=>`<p><b>v${c.v}</b> <span class=mut>${c.d}</span></p><ul>${c.n.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</div>`;
 function render(){
  if(!S.ready){app.innerHTML='<main class=mut>Chargement…</main>';return}
- const V={week:['Semaine',vWeek],year:['Mon calendrier',vYear],sum:['Synthèse',vSum],alert:['Alertes',vAlert],admin:['Administration',vAdmin]};
+ const V={week:['Semaine',vWeek],heat:['Vue annuelle',vHeat],year:['Mon calendrier',vYear],sum:['Synthèse',vSum],alert:['Alertes',vAlert],admin:['Administration',vAdmin]};
  const login=S.mode==='sb'&&C.requireLogin&&!S.session,nomem=S.mode==='sb'&&C.requireLogin&&S.session&&!S.me;
  const yrs=[...new Set([S.year-1,S.year,S.year+1])];
  app.innerHTML=`<header><img class=logo src="logo.png" alt=""><h1>Permanences</h1><nav>${Object.entries(V).map(([k,[l]])=>`<button class="${S.view===k?'on':''}" data-a=nav data-v=${k}>${l}</button>`).join('')}</nav>
  <select data-a=year aria-label="Année">${yrs.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select>
  <button class="b o" data-a=mode title="Mode d'affichage">${ML[TH.mode]}</button><button class="b o" data-a=pal title="Palette de couleurs">Thème : ${TH.pal==='brand'?'Logo':'Classique'}</button>
  ${S.mode==='demo'?'<span class=tag style="color:#cfd6e4">Mode démo (données locales)</span>':S.session?`<button class="b o" data-a=logout>Déconnexion</button>`:''}</header>
- <main>${login?vLogin():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}</main>`}
+ <main>${login?vLogin():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · <button class=b data-a=cl>Nouveautés</button></footer>`}
 
 // ---------- événements
-function commit(t,ds,c){if(!can(t))return;ds=ds.filter(d=>dow(d)<5&&!S.hol.has(d));if(!ds.length)return;db.put(t,ds,c);render()}
+function commit(t,ds,c){if(!can(t))return;ds=ds.filter(d=>dow(d)<5&&!S.hol.has(d)&&(mgr()||!S.set.lock_until||d>S.set.lock_until));if(!ds.length)return;db.put(t,ds,c);render()}
 function pop(el){const r=el.getBoundingClientRect(),p=$('#pop')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'pop'}));
  p.innerHTML=Object.keys(CODES).map(c=>`<button class=chip style="--c:${CODES[c][1]};cursor:pointer" data-a=pick data-c="${c}" title="${CODES[c][0]}">${c}</button>`).join('')+'<button class=b data-a=pick data-c="-">Effacer</button>';
  p.style.top=scrollY+r.bottom+4+'px';p.style.left=Math.min(scrollX+r.left,innerWidth-240)+'px';S.pop={t:el.dataset.t,d:el.dataset.d}}
@@ -154,6 +175,14 @@ addEventListener('pointerup',()=>{if(paint&&paint.size)commit(S.tech,[...paint],
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a){closePop();return}const k=a.dataset.a,D=a.dataset;
  if(k!=='cell')closePop();
  if(k==='nav'){S.view=D.v;render()}
+ else if(k==='swp'){const d1=$('#sw_d1').value,d2=$('#sw_d2').value||null,to=$('#sw_to').value;if(!d1||!to){toast('Choisissez une date et un collègue');return}if(!['AM','PM','ALL'].includes(S.ent.get(K(S.me.id,d1)))){toast("Vous n'avez pas de permanence ce jour-là");return}await run(sb.from('swaps').insert({from_tech:S.me.id,to_tech:to,date_from:d1,date_to:d2}));await boot(true)}
+ else if(k==='swa'){await run(sb.rpc('answer_swap',{sid:+D.id,accept:D.y==='1'}));await boot(true)}
+ else if(k==='cl'){S.cl=!S.cl;render()}
+ else if(k==='sug'){S.sug=suggest(S._out||[]);render()}
+ else if(k==='nosug'){S.sug=null;render()}
+ else if(k==='apply'){const l=S.sug.filter(x=>x.t);S.sug=null;for(const x of l)await db.put(x.t,[x.d],x.c);render();toast(l.length+' permanence(s) ajoutée(s)')}
+ else if(k==='hist'){const{data}=await sb.from('entries_log').select('*').order('at',{ascending:false}).limit(50);S.hist=data||[];render()}
+ else if(k==='csv'){const r=[...document.querySelectorAll('.card table tr')].map(t=>[...t.children].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(';')),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download=`synthese-${S.year}${S.per?'-'+p2(S.per):''}.csv`;a.click()}
  else if(k==='mode'){TH.mode={auto:'light',light:'dark',dark:'auto'}[TH.mode];lss('perm-mode',TH.mode);theme();render()}
  else if(k==='pal'){TH.pal=TH.pal==='brand'?'default':'brand';lss('perm-pal',TH.pal);theme();render()}
  else if(k==='wk'){S.ws=+D.n?add(S.ws,+D.n):mon(today());render()}
@@ -175,7 +204,7 @@ document.addEventListener('change',async e=>{const a=e.target.closest('[data-a]'
  if(k==='year'){S.year=+v;S.ws=null;await boot(true)}
  else if(k==='tsel'){S.tech=v;render()}else if(k==='per'){S.per=+v;render()}else if(k==='up'){S.up=v;render()}
  else if(k==='wgo'&&v){S.ws=mon(v);render()}
- else if(k==='set'){await db.setting(a.dataset.k,Math.max(0,+v||0));render()}
+ else if(k==='set'){await db.setting(a.dataset.k,a.dataset.k==='lock_until'?v:Math.max(0,+v||0));render()}
  else if(k==='tf'){const t=S.techs.find(x=>x.id===a.dataset.id);t[a.dataset.f]=a.dataset.f==='email'&&!v?null:v;await db.tech(t);render()}});
 
 // ---------- démarrage
@@ -190,6 +219,9 @@ async function boot(keep){
  }catch(e){S.err=e.message||String(e);toast('Erreur : '+S.err)}
  if(!S.ws){const t=today();S.ws=mon(t.slice(0,4)==S.year?t:`${S.year}-01-04`)}
  S.ready=true;render()}
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=0;
+ navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update(),6e5);addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=1;toast('Nouvelle version installée, rechargement…');setTimeout(()=>location.reload(),1200)})}
 boot();
 })();
 </script></body></html>
