@@ -2,6 +2,9 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.6.3 (2026-12-18)
+- Correction : le message « Email link is invalid or has expired » n'apparaît plus à chaque ouverture (les erreurs de lien de l'adresse sont effacées et masquées si la connexion par lien est désactivée)
+
 ## 1.6.2 (2026-12-18)
 - Mises à jour : détection automatique d'une nouvelle version (vérification toutes les 5 min et au retour sur l'onglet), rechargement sans cache, bouton « Vérifier les mises à jour »
 
