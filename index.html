@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Permanences</title><link rel="icon" href="logo.png">
-<script>try{var m=localStorage['perm-mode']||'auto',r=document.documentElement;r.dataset.mode=m=='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m;r.dataset.pal=localStorage['perm-pal']||'default'}catch(e){}</script>
+<script>try{var m=localStorage['perm-mode']||'auto',r=document.documentElement;r.dataset.mode=m=='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m;r.dataset.pal=localStorage['perm-pal']||'brand'}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#14213d;--bg:#f4f6f8;--surf:#fff;--line:#dde3ea;--mut:#5b6775;--head:#14213d;--btn:#14213d;--acc:#fff;--pip:#14213d;--focus:#3b6fd4;--hover:#eef2f8;--hol:#2b2f36;--bad:#c62828;--badbg:#fdecea;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);color-scheme:light}
@@ -70,7 +70,7 @@ const chip=c=>c?`<span class=chip style="--c:${CODES[c][1]}" title="${CODES[c][0
 function toast(m){const t=$('#toast');t.textContent=I18N.t(m);t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 
 const lsg=k=>{try{return localStorage.getItem(k)}catch{return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const TH={mode:lsg('perm-mode')||'auto',pal:lsg('perm-pal')||'default'},mq=matchMedia('(prefers-color-scheme:dark)'),ML={auto:'◐ Auto',light:'☀ Clair',dark:'☾ Sombre'};
+const TH={mode:lsg('perm-mode')||'auto',pal:lsg('perm-pal')||'brand'},mq=matchMedia('(prefers-color-scheme:dark)'),ML={auto:'◐ Auto',light:'☀ Clair',dark:'☾ Sombre'};
 function theme(){const r=document.documentElement;r.dataset.mode=TH.mode==='auto'?(mq.matches?'dark':'light'):TH.mode;r.dataset.pal=TH.pal}
 mq.addEventListener('change',theme);theme();
 let LANG='fr';
@@ -140,6 +140,7 @@ function vAdmin(){if(!mgr())return'<p class=mut>Réservé aux responsables.</p>'
  const sel=(v,o)=>o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
  const acc=t=>S.mode!=='sb'?'':`<td>${!t.email?'—':(S.acc||new Set()).has(t.email.toLowerCase())?`✔ <button class=b data-a=rspw data-id="${t.id}">Réinitialiser le mot de passe</button>`:`<button class="b p" data-a=mkuser data-id="${t.id}">Créer l'accès</button>`}</td>`;
  return`<div class=card><b>Minimums par jour</b><div class=bar style="margin-top:8px">AM <input type=number min=0 style="width:60px" value=${S.set.min_am} data-a=set data-k=min_am> PM <input type=number min=0 style="width:60px" value=${S.set.min_pm} data-a=set data-k=min_pm></div></div>
+ <div class=card><b>Apparence</b><div class=bar style="margin-top:8px">Palette de couleurs pour toute l'équipe <select data-a=palsel><option value=brand ${TH.pal==='brand'?'selected':''}>Logo</option><option value=default ${TH.pal==='default'?'selected':''}>Classique</option></select></div></div>
  <div class=card><b>Verrouillage</b><div class=bar style="margin-top:8px">Verrouillé jusqu'au <input type=date value="${S.set.lock_until||''}" data-a=set data-k=lock_until><span class=mut>(les responsables peuvent toujours modifier)</span>${S.mode==='sb'?'<button class=b data-a=hist>Afficher l\'historique</button>':''}</div>${S.hist?S.hist.map(h=>`<div class=row style="cursor:default"><span>${new Date(h.at).toLocaleString('fr-BE')} · ${esc(h.by_name||'?')}</span><span>${esc(S.techs.find(t=>t.id===h.tech_id)?.name||'')} ${h.date} : ${h.old_code||'∅'} → ${h.new_code||'∅'}</span></div>`).join(''):''}</div>
  <div class=card><b>Équipe</b><table><thead><tr><th>Nom</th><th>Langue</th><th>Rôle</th><th>E-mail (connexion)</th><th>Resp.</th><th>Actif</th><th>Mdp à changer</th>${S.mode==='sb'?'<th>Accès</th>':''}<th></th></tr></thead><tbody>${S.techs.map(t=>`<tr><td><input value="${esc(t.name)}" data-a=tf data-id="${t.id}" data-f=name></td><td><select data-a=tf data-id="${t.id}" data-f=language>${sel(t.language,['FR','NL'])}</select></td><td><select data-a=tf data-id="${t.id}" data-f=role>${sel(t.role,['HELPDESK','AMG','OTHER'])}</select></td><td><input type=email value="${esc(t.email)}" data-a=tf data-id="${t.id}" data-f=email></td><td><input type=checkbox ${t.is_manager?'checked':''} data-a=tf data-id="${t.id}" data-f=is_manager></td><td><input type=checkbox ${t.active?'checked':''} data-a=tf data-id="${t.id}" data-f=active></td><td><input type=checkbox ${t.must_change?'checked':''} data-a=tf data-id="${t.id}" data-f=must_change></td>${acc(t)}<td><button class=b data-a=rmt data-id="${t.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>
  <div class=bar style="margin-top:8px"><input id=nn placeholder="Nom Prénom"><button class="b p" data-a=addt>Ajouter</button>${S.mode==='sb'?'<button class=b data-a=mkall>Créer les accès manquants</button>':''}</div>${S.mode==='sb'?'<p class=mut>Identifiant : prenom.nom@sfpd.fgov.be. Le mot de passe par défaut est défini côté serveur ; la personne doit le changer à sa première connexion.</p>':''}</div>
@@ -167,7 +168,7 @@ function render(){
  const yrs=[...new Set([S.year-1,S.year,S.year+1])];
  app.innerHTML=`<header><img class=logo src="logo.png" alt=""><h1>Permanences</h1><nav>${Object.entries(V).filter(([k])=>k!=='admin'||mgr()).map(([k,[l]])=>`<button class="${S.view===k?'on':''}" data-a=nav data-v=${k}>${l}</button>`).join('')}</nav>
  <select data-a=year aria-label="Année">${yrs.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select>
- <button class="b o" data-a=mode title="Mode d'affichage">${ML[TH.mode]}</button><button class="b o" data-a=lang title="Langue / Taal">${LANG==='nl'?'FR':'NL'}</button><button class="b o" data-a=pal title="Palette de couleurs">Thème : ${TH.pal==='brand'?'Logo':'Classique'}</button>
+ <button class="b o" data-a=mode title="Mode d'affichage">${ML[TH.mode]}</button><button class="b o" data-a=lang title="Langue / Taal">${LANG==='nl'?'FR':'NL'}</button>
  ${S.mode==='demo'?'<span class=tag style="color:#cfd6e4">Mode démo (données locales)</span>':S.session?`<button class="b o" data-a=pwform>Mot de passe</button><button class="b o" data-a=logout>Déconnexion</button>`:''}</header>
  <main>${login?vLogin():(S.mode==='sb'&&S.me&&(S.me.must_change||S.chg))?vPwd():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · <button class=b data-a=cl>Nouveautés</button> <button class=b data-a=force>Vérifier les mises à jour</button></footer>`}
 
@@ -222,6 +223,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))$('[data-a=pwd]')?.click()});
 document.addEventListener('change',async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,v=a.type==='checkbox'?a.checked:a.value;
  if(k==='year'){S.year=+v;S.ws=null;await boot(true)}
+ else if(k==='palsel'){if(mgr()){await db.setting('palette',v);TH.pal=v;lss('perm-pal',v);theme();render()}}
  else if(k==='tsel'){S.tech=v;render()}else if(k==='per'){S.per=+v;render()}else if(k==='up'){S.up=v;render()}
  else if(k==='wgo'&&v){S.ws=mon(v);render()}
  else if(k==='set'){await db.setting(a.dataset.k,a.dataset.k==='lock_until'?v:Math.max(0,+v||0));render()}
@@ -235,6 +237,7 @@ async function boot(keep){
    sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!S.session){S.session=s;boot(true)}})}
   if(S.mode==='demo'||!C.requireLogin||S.session)await load();
   if(!lsg('perm-lang')&&S.me&&S.me.language)setLang(S.me.language.toLowerCase());
+  TH.pal=S.set.palette||'brand';lss('perm-pal',TH.pal);theme();
   if(S.mode==='sb'&&!rt&&(S.session||!C.requireLogin))rt=sb.channel('perm').on('postgres_changes',{event:'*',schema:'public'},p=>{const n=p.new,o=p.old,t=p.table;
    if(t==='entries'){const r=p.eventType==='DELETE'?o:n,key=K(r.tech_id,r.date);p.eventType==='DELETE'?S.ent.delete(key):S.ent.set(key,n.code)}else boot(true).then(()=>0);if(!paint&&!S.pop)render()}).subscribe();
  }catch(e){S.err=e.message||String(e);toast('Erreur : '+S.err)}

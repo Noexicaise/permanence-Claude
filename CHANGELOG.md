@@ -2,6 +2,9 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.7.0 (2026-12-18)
+- Palette « Logo » par défaut pour toute l'équipe ; le bouton de thème quitte la barre du haut et le choix de palette passe dans Administration (réservé aux admins)
+
 ## 1.6.4 (2026-12-18)
 - Couverture AM/PM : affichage du prénom, avec l'initiale du nom (ex. Nicolas M.) quand deux personnes ont le même prénom
 
