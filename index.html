@@ -63,6 +63,8 @@ const K=(t,d)=>t+'|'+d,mgr=()=>S.mode==='demo'||C.requireLogin===false||!!S.me?.
 const can=t=>mgr()||(S.me&&S.me.id===t);
 const vis=()=>S.techs.filter(t=>t.active);
 function cov(d){if(S.hol.has(d))return{h:S.hol.get(d)};const r={am:[],pm:[]};for(const t of vis()){if(t.role!=='HELPDESK')continue;const c=S.ent.get(K(t.id,d));if(c==='AM'||c==='ALL')r.am.push(t.name);if(c==='PM'||c==='ALL')r.pm.push(t.name)}r.ok=r.am.length>=S.set.min_am&&r.pm.length>=S.set.min_pm;return r}
+const nz=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function sn(n){const a=n.trim().split(/\s+/);if(a.length<2)return n;const f=a[a.length-1],k=nz(f);return S.techs.filter(t=>t.active&&nz(t.name.trim().split(/\s+/).pop())===k).length>1?f+' '+a[0][0].toUpperCase()+'.':f}
 const pips=(n,m)=>'<span class=pip></span>'.repeat(n)+'<span class="pip m"></span>'.repeat(Math.max(0,m-n));
 const chip=c=>c?`<span class=chip style="--c:${CODES[c][1]}" title="${CODES[c][0]}">${c}</span>`:'';
 function toast(m){const t=$('#toast');t.textContent=I18N.t(m);t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
@@ -103,7 +105,7 @@ function vWeek(){const ds=[0,1,2,3,4].map(i=>add(S.ws,i)),ts=vis(),n=ds.filter(d
  let got=0,body='';for(const d of ds){const c=cov(d);if(!c.h)got+=c.am.length+c.pm.length}
  const row=(lab,f)=>`<tr><td><b>${lab}</b></td>${ds.map(d=>{const c=cov(d);return c.h?'<td class=hol></td>':f(c)}).join('')}</tr>`;
  for(const t of ts)body+=`<tr><td>${esc(t.name)}<span class=tag>${t.language} · ${t.role==='HELPDESK'?'Helpdesk':t.role}</span></td>${ds.map(d=>{const h=S.hol.has(d);return h?'<td class=hol></td>':`<td class="${mgr()?'ed':''}" data-a=cell data-t="${t.id}" data-d="${d}">${chip(S.ent.get(K(t.id,d)))||'&nbsp;'}</td>`}).join('')}</tr>`;
- const cv=(k,m)=>c=>`<td class="${c[k].length<m?'gap':''}"><b>${c[k].length}/${m}</b><br>${pips(c[k].length,m)}<small>${esc(c[k].map(x=>x.split(' ')[0]).join(', '))}</small></td>`;
+ const cv=(k,m)=>c=>`<td class="${c[k].length<m?'gap':''}"><b>${c[k].length}/${m}</b><br>${pips(c[k].length,m)}<small>${esc(c[k].map(sn).join(', '))}</small></td>`;
  return`<div class=bar><button class=b data-a=wk data-n=-7>‹ Précédente</button><button class=b data-a=wk data-n=0>Aujourd'hui</button><button class=b data-a=wk data-n=7>Suivante ›</button><input type=date value="${S.ws}" data-a=wgo><b>Semaine ${wk(S.ws)}</b><span class=mut>Demandé : ${n} · Affecté : ${got}</span><button class=b onclick="print()">Imprimer</button></div>
  <div class=card><table><thead><tr><th>Technicien</th>${ds.map(d=>`<th>${fd(d)}${S.hol.has(d)?`<small>${esc(S.hol.get(d))}</small>`:''}</th>`).join('')}</tr></thead><tbody>${body}
  ${row('Perm AM',cv('am',S.set.min_am))}${row('Perm PM',cv('pm',S.set.min_pm))}${row('Contrôle',c=>`<td class="${c.ok?'':'gap'}"><b>${c.ok?'OK':'⚠ Manque '+(c.am.length<S.set.min_am?'AM ':'')+(c.pm.length<S.set.min_pm?'PM':'')}</b></td>`)}</tbody></table></div>

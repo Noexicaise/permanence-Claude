@@ -2,6 +2,9 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.6.4 (2026-12-18)
+- Couverture AM/PM : affichage du prénom, avec l'initiale du nom (ex. Nicolas M.) quand deux personnes ont le même prénom
+
 ## 1.6.3 (2026-12-18)
 - Correction : le message « Email link is invalid or has expired » n'apparaît plus à chaque ouverture (les erreurs de lien de l'adresse sont effacées et masquées si la connexion par lien est désactivée)
 

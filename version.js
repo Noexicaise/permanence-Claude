@@ -1,5 +1,6 @@
-self.APP_VERSION = '1.6.3';
+self.APP_VERSION = '1.6.4';
 self.CHANGELOG = [
+ {v:'1.6.4', d:'2026-12-18', n:['Couverture AM/PM : affichage du prénom, avec l\'initiale du nom (ex. Nicolas M.) quand deux personnes ont le même prénom']},
  {v:'1.6.3', d:'2026-12-18', n:['Correction : le message « Email link is invalid or has expired » n\'apparaît plus à chaque ouverture (les erreurs de lien de l\'adresse sont effacées et masquées si la connexion par lien est désactivée)']},
  {v:'1.6.2', d:'2026-12-18', n:['Mises à jour : détection automatique d\'une nouvelle version (vérification toutes les 5 min et au retour sur l\'onglet), rechargement sans cache, bouton « Vérifier les mises à jour »']},
  {v:'1.6.1', d:'2026-12-18', n:['Écran de connexion simplifié : e-mail SFPD + mot de passe (Microsoft, lien et code masqués, réactivables via showAltLogin dans config.js) ; validation avec la touche Entrée']},
