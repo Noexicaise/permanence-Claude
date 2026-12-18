@@ -2,6 +2,12 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.9.0 (2026-12-18)
+- Vue Semaine : ma ligne et aujourd'hui en surbrillance, filtres (rôle, langue, nom), cartes par jour sur téléphone
+- Mon calendrier : synthèse personnelle, prochaines permanences, export Outlook (.ics)
+- Aide intégrée FR/NL et visite guidée à la première connexion
+- Confidentialité : motifs d'absence (congé, maladie, syndicat) masqués aux non-administrateurs, réglage dans Administration (migration 1.9)
+
 ## 1.8.0 (2026-12-18)
 - Langue de l'interface : celle du navigateur par défaut (choix manuel mémorisé)
 - Connexion : l'adresse e-mail n'est plus sensible à la casse
