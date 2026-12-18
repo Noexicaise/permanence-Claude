@@ -1,5 +1,6 @@
-self.APP_VERSION = '1.7.0';
+self.APP_VERSION = '1.8.0';
 self.CHANGELOG = [
+ {v:'1.8.0', d:'2026-12-18', n:['Langue de l\'interface : celle du navigateur par défaut (choix manuel mémorisé)','Connexion : l\'adresse e-mail n\'est plus sensible à la casse','Nouveautés visibles uniquement par les administrateurs','Onglets Synthèse et Alertes réservés aux administrateurs']},
  {v:'1.7.0', d:'2026-12-18', n:['Palette « Logo » par défaut pour toute l\'équipe ; le bouton de thème quitte la barre du haut et le choix de palette passe dans Administration (réservé aux admins)']},
  {v:'1.6.4', d:'2026-12-18', n:['Couverture AM/PM : affichage du prénom, avec l\'initiale du nom (ex. Nicolas M.) quand deux personnes ont le même prénom']},
  {v:'1.6.3', d:'2026-12-18', n:['Correction : le message « Email link is invalid or has expired » n\'apparaît plus à chaque ouverture (les erreurs de lien de l\'adresse sont effacées et masquées si la connexion par lien est désactivée)']},

@@ -74,8 +74,8 @@ const TH={mode:lsg('perm-mode')||'auto',pal:lsg('perm-pal')||'brand'},mq=matchMe
 function theme(){const r=document.documentElement;r.dataset.mode=TH.mode==='auto'?(mq.matches?'dark':'light'):TH.mode;r.dataset.pal=TH.pal}
 mq.addEventListener('change',theme);theme();
 let LANG='fr';
-function setLang(l){LANG=l;self.__nl=l==='nl';lss('perm-lang',l);const x=I18N.L[l];DN.splice(0,5,...x.dn);MN.splice(0,12,...x.mn);MS.splice(0,12,...x.ms);document.documentElement.lang=l}
-setLang(lsg('perm-lang')||((navigator.language||'').slice(0,2)==='nl'?'nl':'fr'));
+function setLang(l,keep){LANG=l;self.__nl=l==='nl';if(keep)lss('perm-lang2',l);const x=I18N.L[l];DN.splice(0,5,...x.dn);MN.splice(0,12,...x.mn);MS.splice(0,12,...x.ms);document.documentElement.lang=l}
+setLang(lsg('perm-lang2')||(navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>l==='nl'||l==='fr')||'fr');
 // ---------- persistance
 let sb=null;const LS='permanence-demo-v1';
 function seedDemo(){const y=S.year,techs=['Martin Alex','Dubois Chloé','Peeters Jan','Janssens Eva','Lambert Hugo','Claes Tom','Simon Léa','Maes Noor'].map((n,i)=>({id:'t'+i,name:n,language:i%3==2?'NL':'FR',role:i<6?'HELPDESK':'AMG',email:null,is_manager:i==7,active:true,sort:i}));const ent=[];
@@ -148,7 +148,7 @@ function vAdmin(){if(!mgr())return'<p class=mut>Réservé aux responsables.</p>'
  ${[...S.hol].filter(([d])=>d.startsWith(S.year)).sort().map(([d,l])=>`<div class=row style="cursor:default"><span>${fd(d)} — ${esc(l)}</span><button class=b data-a=rmh data-d="${d}">Retirer</button></div>`).join('')}</div>`}
 
 function vPwd(){return`<div class=card style="max-width:380px;margin:40px auto"><b>Choisissez votre mot de passe</b><p class=mut>Minimum 10 caractères. Vous l'utiliserez pour vos prochaines connexions.</p><div class=bar><input id=pw1 type=password autocomplete=new-password placeholder="Nouveau mot de passe" style="flex:1"></div><div class=bar><input id=pw2 type=password autocomplete=new-password placeholder="Mot de passe (confirmation)" style="flex:1"><button class="b p" data-a=setpw>Enregistrer</button></div>${S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:''}</div>`}
-function vLogin(){const alt=C.showAltLogin===true;return`<div class=card style="max-width:380px;margin:40px auto"><b>Connexion</b>${alt?'<div class=bar style="margin-top:8px"><button class="b p" data-a=ms style="flex:1">Se connecter avec Microsoft</button></div>':''}<div class=bar style="margin-top:8px"><input id=em type=email autocomplete=username value="${esc(S.email)}" placeholder="prenom.nom@sfpd.fgov.be" style="flex:1">${alt?'<button class="b p" data-a=login>Recevoir le lien</button>':''}</div><p class=mut style="margin-top:0">Utilisez votre adresse e-mail du SFPD (prenom.nom@sfpd.fgov.be).</p><div class=bar><input id=pw type=password autocomplete=current-password placeholder="Mot de passe" style="flex:1"><button class="b p" data-a=pwd>Se connecter</button></div>${alt?'<p class=mut>Si le lien ne fonctionne pas (messagerie qui le pré-ouvre), saisissez le code reçu dans le même e-mail :</p><div class=bar><input id=cd inputmode=numeric placeholder="Code" style="flex:1"><button class=b data-a=code>Valider le code</button></div>':''}${S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:''}</div>`}
+function vLogin(){const alt=C.showAltLogin===true;return`<div class=card style="max-width:380px;margin:40px auto"><b>Connexion</b>${alt?'<div class=bar style="margin-top:8px"><button class="b p" data-a=ms style="flex:1">Se connecter avec Microsoft</button></div>':''}<div class=bar style="margin-top:8px"><input id=em type=email autocapitalize=off autocorrect=off spellcheck=false autocomplete=username value="${esc(S.email)}" placeholder="prenom.nom@sfpd.fgov.be" style="flex:1">${alt?'<button class="b p" data-a=login>Recevoir le lien</button>':''}</div><p class=mut style="margin-top:0">Utilisez votre adresse e-mail du SFPD (prenom.nom@sfpd.fgov.be).</p><div class=bar><input id=pw type=password autocomplete=current-password placeholder="Mot de passe" style="flex:1"><button class="b p" data-a=pwd>Se connecter</button></div>${alt?'<p class=mut>Si le lien ne fonctionne pas (messagerie qui le pré-ouvre), saisissez le code reçu dans le même e-mail :</p><div class=bar><input id=cd inputmode=numeric placeholder="Code" style="flex:1"><button class=b data-a=code>Valider le code</button></div>':''}${S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:''}</div>`}
 
 function vHeat(){const y=S.year,n={g:0,o:0,r:0};let cols='';
  for(let d=mon(`${y}-01-01`);d<=`${y}-12-31`;d=add(d,7)){let c='';for(let i=0;i<5;i++){const x=add(d,i);if(x.slice(0,4)!=y){c+='<i class=hc></i>';continue}const v=cov(x),m=v.h?-1:Math.max(0,S.set.min_am-v.am.length)+Math.max(0,S.set.min_pm-v.pm.length),k=v.h?'h':m==0?'g':m==1?'o':'r';if(!v.h)n[k]++;
@@ -163,14 +163,15 @@ const sugCard=()=>`<div class=card><b>Proposition : ${S.sug.filter(x=>x.t).lengt
 const clCard=()=>`<div class=card><b>Nouveautés</b>${CHANGELOG.map(c=>`<p><b>v${c.v}</b> <span class=mut>${c.d}</span></p><ul>${c.n.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</div>`;
 function render(){
  if(!S.ready){app.innerHTML='<main class=mut>Chargement…</main>';return}
+ if(!mgr()&&['sum','alert','admin'].includes(S.view))S.view='week';
  const V={week:['Semaine',vWeek],heat:['Vue annuelle',vHeat],year:['Mon calendrier',vYear],sum:['Synthèse',vSum],alert:['Alertes',vAlert],admin:['Administration',vAdmin]};
  const login=S.mode==='sb'&&C.requireLogin&&!S.session,nomem=S.mode==='sb'&&C.requireLogin&&S.session&&!S.me;
  const yrs=[...new Set([S.year-1,S.year,S.year+1])];
- app.innerHTML=`<header><img class=logo src="logo.png" alt=""><h1>Permanences</h1><nav>${Object.entries(V).filter(([k])=>k!=='admin'||mgr()).map(([k,[l]])=>`<button class="${S.view===k?'on':''}" data-a=nav data-v=${k}>${l}</button>`).join('')}</nav>
+ app.innerHTML=`<header><img class=logo src="logo.png" alt=""><h1>Permanences</h1><nav>${Object.entries(V).filter(([k])=>!['admin','sum','alert'].includes(k)||mgr()).map(([k,[l]])=>`<button class="${S.view===k?'on':''}" data-a=nav data-v=${k}>${l}</button>`).join('')}</nav>
  <select data-a=year aria-label="Année">${yrs.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select>
  <button class="b o" data-a=mode title="Mode d'affichage">${ML[TH.mode]}</button><button class="b o" data-a=lang title="Langue / Taal">${LANG==='nl'?'FR':'NL'}</button>
  ${S.mode==='demo'?'<span class=tag style="color:#cfd6e4">Mode démo (données locales)</span>':S.session?`<button class="b o" data-a=pwform>Mot de passe</button><button class="b o" data-a=logout>Déconnexion</button>`:''}</header>
- <main>${login?vLogin():(S.mode==='sb'&&S.me&&(S.me.must_change||S.chg))?vPwd():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · <button class=b data-a=cl>Nouveautés</button> <button class=b data-a=force>Vérifier les mises à jour</button></footer>`}
+ <main>${login?vLogin():(S.mode==='sb'&&S.me&&(S.me.must_change||S.chg))?vPwd():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl&&mgr()?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · ${mgr()?'<button class=b data-a=cl>Nouveautés</button> ':''}<button class=b data-a=force>Vérifier les mises à jour</button></footer>`}
 
 {const _r=render;render=()=>{_r();if(self.__nl)I18N.apply(app)}}
 // ---------- événements
@@ -196,7 +197,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k==='hist'){const{data}=await sb.from('entries_log').select('*').order('at',{ascending:false}).limit(50);S.hist=data||[];render()}
  else if(k==='csv'){const r=[...document.querySelectorAll('.card table tr')].map(t=>[...t.children].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(';')),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download=`synthese-${S.year}${S.per?'-'+p2(S.per):''}.csv`;a.click()}
  else if(k==='force'){forceUpdate()}
- else if(k==='lang'){setLang(LANG==='nl'?'fr':'nl');render()}
+ else if(k==='lang'){setLang(LANG==='nl'?'fr':'nl',true);render()}
  else if(k==='pwform'){S.chg=true;S.err='';render()}
  else if(k==='setpw'){const a=$('#pw1').value,b=$('#pw2').value;if(a.length<10||a!==b){S.err=a!==b?'Les deux mots de passe sont différents.':'Minimum 10 caractères.';render();return}const{error}=await sb.auth.updateUser({password:a});if(error){S.err=error.message;render();return}await sb.rpc('password_changed');S.err='';S.chg=false;toast('Mot de passe enregistré');await boot(true)}
  else if(k==='mode'){TH.mode={auto:'light',light:'dark',dark:'auto'}[TH.mode];lss('perm-mode',TH.mode);theme();render()}
@@ -215,9 +216,9 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k==='addh'){const d=$('#hd').value,l=$('#hl').value.trim();if(d&&l){await db.hol(d,l);render()}}
  else if(k==='genh'){for(const[d,l]of be(S.year))await db.hol(d,l);render()}
  else if(k==='rmh'){await db.rmHol(D.d);render()}
- else if(k==='login'){S.email=$('#em').value.trim();const{error}=await sb.auth.signInWithOtp({email:S.email,options:{emailRedirectTo:location.origin+location.pathname}});S.err=error?error.message:'';render();if(!error)toast('Lien envoyé : consultez votre boîte mail.')}
- else if(k==='code'){S.email=$('#em').value.trim();const{data,error}=await sb.auth.verifyOtp({email:S.email,token:$('#cd').value.trim(),type:'email'});if(error){S.err=error.message;render()}else{S.err='';S.session=data.session;await boot(true)}}
- else if(k==='pwd'){S.email=$('#em').value.trim();const{data,error}=await sb.auth.signInWithPassword({email:S.email,password:$('#pw').value});if(error){S.err=error.message;render()}else{S.err='';S.session=data.session;await boot(true)}}
+ else if(k==='login'){S.email=$('#em').value.trim().toLowerCase();const{error}=await sb.auth.signInWithOtp({email:S.email,options:{emailRedirectTo:location.origin+location.pathname}});S.err=error?error.message:'';render();if(!error)toast('Lien envoyé : consultez votre boîte mail.')}
+ else if(k==='code'){S.email=$('#em').value.trim().toLowerCase();const{data,error}=await sb.auth.verifyOtp({email:S.email,token:$('#cd').value.trim(),type:'email'});if(error){S.err=error.message;render()}else{S.err='';S.session=data.session;await boot(true)}}
+ else if(k==='pwd'){S.email=$('#em').value.trim().toLowerCase();const{data,error}=await sb.auth.signInWithPassword({email:S.email,password:$('#pw').value});if(error){S.err=error.message;render()}else{S.err='';S.session=data.session;await boot(true)}}
  else if(k==='ms'){const{error}=await sb.auth.signInWithOAuth({provider:'azure',options:{scopes:'email',redirectTo:location.origin+location.pathname}});if(error){S.err=error.message;render()}}
  else if(k==='logout'){await sb.auth.signOut();S.me=null;S.session=null;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))$('[data-a=pwd]')?.click()});
@@ -236,7 +237,7 @@ async function boot(keep){
    sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);S.session=(await sb.auth.getSession()).data.session;
    sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!S.session){S.session=s;boot(true)}})}
   if(S.mode==='demo'||!C.requireLogin||S.session)await load();
-  if(!lsg('perm-lang')&&S.me&&S.me.language)setLang(S.me.language.toLowerCase());
+  
   TH.pal=S.set.palette||'brand';lss('perm-pal',TH.pal);theme();
   if(S.mode==='sb'&&!rt&&(S.session||!C.requireLogin))rt=sb.channel('perm').on('postgres_changes',{event:'*',schema:'public'},p=>{const n=p.new,o=p.old,t=p.table;
    if(t==='entries'){const r=p.eventType==='DELETE'?o:n,key=K(r.tech_id,r.date);p.eventType==='DELETE'?S.ent.delete(key):S.ent.set(key,n.code)}else boot(true).then(()=>0);if(!paint&&!S.pop)render()}).subscribe();

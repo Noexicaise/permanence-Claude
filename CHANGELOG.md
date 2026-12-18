@@ -2,6 +2,12 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.8.0 (2026-12-18)
+- Langue de l'interface : celle du navigateur par défaut (choix manuel mémorisé)
+- Connexion : l'adresse e-mail n'est plus sensible à la casse
+- Nouveautés visibles uniquement par les administrateurs
+- Onglets Synthèse et Alertes réservés aux administrateurs
+
 ## 1.7.0 (2026-12-18)
 - Palette « Logo » par défaut pour toute l'équipe ; le bouton de thème quitte la barre du haut et le choix de palette passe dans Administration (réservé aux admins)
 
