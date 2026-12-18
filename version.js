@@ -1,5 +1,6 @@
-self.APP_VERSION = '1.9.0';
+self.APP_VERSION = '1.10.0';
 self.CHANGELOG = [
+ {v:'1.10.0', d:'2026-12-18', n:['Administration : possibilité de masquer des personnes de la vue Semaine (case « Masquer (Semaine) »), avec option d\'affichage pour les administrateurs (migration 1.10)']},
  {v:'1.9.0', d:'2026-12-18', n:['Vue Semaine : ma ligne et aujourd\'hui en surbrillance, filtres (rôle, langue, nom), cartes par jour sur téléphone','Mon calendrier : synthèse personnelle, prochaines permanences, export Outlook (.ics)','Aide intégrée FR/NL et visite guidée à la première connexion','Confidentialité : motifs d\'absence (congé, maladie, syndicat) masqués aux non-administrateurs, réglage dans Administration (migration 1.9)']},
  {v:'1.8.0', d:'2026-12-18', n:['Langue de l\'interface : celle du navigateur par défaut (choix manuel mémorisé)','Connexion : l\'adresse e-mail n\'est plus sensible à la casse','Nouveautés visibles uniquement par les administrateurs','Onglets Synthèse et Alertes réservés aux administrateurs']},
  {v:'1.7.0', d:'2026-12-18', n:['Palette « Logo » par défaut pour toute l\'équipe ; le bouton de thème quitte la barre du haut et le choix de palette passe dans Administration (réservé aux admins)']},

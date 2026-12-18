@@ -2,6 +2,9 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.10.0 (2026-12-18)
+- Administration : possibilité de masquer des personnes de la vue Semaine (case « Masquer (Semaine) »), avec option d'affichage pour les administrateurs (migration 1.10)
+
 ## 1.9.0 (2026-12-18)
 - Vue Semaine : ma ligne et aujourd'hui en surbrillance, filtres (rôle, langue, nom), cartes par jour sur téléphone
 - Mon calendrier : synthèse personnelle, prochaines permanences, export Outlook (.ics)
