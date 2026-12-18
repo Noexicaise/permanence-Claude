@@ -40,9 +40,7 @@ th:first-child,td:first-child{text-align:left}th{font-weight:600}
 @media(prefers-reduced-motion:no-preference){.ed{transition:background .15s}}
 </style></head>
 <body><div id="app"></div><div id="toast" hidden></div>
-<script src="version.js"></script>
-<script src="i18n.js"></script>
-<script src="config.js"></script>
+<script>for(const f of['version.js','i18n.js','config.js'])document.write('<script src="'+f+'?v='+(new URLSearchParams(location.search).get('v')||'')+'"><\/script>')</script>
 <script>
 (()=>{
 const C=Object.assign({requireLogin:true},window.PERMANENCE_CONFIG),app=document.getElementById('app');
@@ -168,7 +166,7 @@ function render(){
  <select data-a=year aria-label="Année">${yrs.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select>
  <button class="b o" data-a=mode title="Mode d'affichage">${ML[TH.mode]}</button><button class="b o" data-a=lang title="Langue / Taal">${LANG==='nl'?'FR':'NL'}</button><button class="b o" data-a=pal title="Palette de couleurs">Thème : ${TH.pal==='brand'?'Logo':'Classique'}</button>
  ${S.mode==='demo'?'<span class=tag style="color:#cfd6e4">Mode démo (données locales)</span>':S.session?`<button class="b o" data-a=pwform>Mot de passe</button><button class="b o" data-a=logout>Déconnexion</button>`:''}</header>
- <main>${login?vLogin():(S.mode==='sb'&&S.me&&(S.me.must_change||S.chg))?vPwd():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · <button class=b data-a=cl>Nouveautés</button></footer>`}
+ <main>${login?vLogin():(S.mode==='sb'&&S.me&&(S.me.must_change||S.chg))?vPwd():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · <button class=b data-a=cl>Nouveautés</button> <button class=b data-a=force>Vérifier les mises à jour</button></footer>`}
 
 {const _r=render;render=()=>{_r();if(self.__nl)I18N.apply(app)}}
 // ---------- événements
@@ -193,6 +191,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k==='apply'){const l=S.sug.filter(x=>x.t);S.sug=null;for(const x of l)await db.put(x.t,[x.d],x.c);render();toast(l.length+' permanence(s) ajoutée(s)')}
  else if(k==='hist'){const{data}=await sb.from('entries_log').select('*').order('at',{ascending:false}).limit(50);S.hist=data||[];render()}
  else if(k==='csv'){const r=[...document.querySelectorAll('.card table tr')].map(t=>[...t.children].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(';')),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download=`synthese-${S.year}${S.per?'-'+p2(S.per):''}.csv`;a.click()}
+ else if(k==='force'){forceUpdate()}
  else if(k==='lang'){setLang(LANG==='nl'?'fr':'nl');render()}
  else if(k==='pwform'){S.chg=true;S.err='';render()}
  else if(k==='setpw'){const a=$('#pw1').value,b=$('#pw2').value;if(a.length<10||a!==b){S.err=a!==b?'Les deux mots de passe sont différents.':'Minimum 10 caractères.';render();return}const{error}=await sb.auth.updateUser({password:a});if(error){S.err=error.message;render();return}await sb.rpc('password_changed');S.err='';S.chg=false;toast('Mot de passe enregistré');await boot(true)}
@@ -241,6 +240,9 @@ async function boot(keep){
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=0;
  navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update(),6e5);addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=1;toast('Nouvelle version installée, rechargement…');setTimeout(()=>location.reload(),1200)})}
+async function chk(){try{const t=await(await fetch('version.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_VERSION\s*=\s*'([^']+)'/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem('perm-upd')!==m[1]){sessionStorage.setItem('perm-upd',m[1]);toast('Nouvelle version '+m[1]+' : rechargement…');setTimeout(()=>forceUpdate(m[1]),1200)}}catch{}}
+async function forceUpdate(v){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}location.replace(location.pathname+'?v='+(v||Date.now()))}
+chk();setInterval(chk,3e5);addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 boot();
 })();
 </script></body></html>

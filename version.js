@@ -1,5 +1,6 @@
-self.APP_VERSION = '1.6.1';
+self.APP_VERSION = '1.6.2';
 self.CHANGELOG = [
+ {v:'1.6.2', d:'2026-12-18', n:['Mises à jour : détection automatique d\'une nouvelle version (vérification toutes les 5 min et au retour sur l\'onglet), rechargement sans cache, bouton « Vérifier les mises à jour »']},
  {v:'1.6.1', d:'2026-12-18', n:['Écran de connexion simplifié : e-mail SFPD + mot de passe (Microsoft, lien et code masqués, réactivables via showAltLogin dans config.js) ; validation avec la touche Entrée']},
  {v:'1.6.0', d:'2026-12-18', n:['Administration : création automatique des accès (prenom.nom@sfpd.fgov.be, mot de passe par défaut côté serveur, changement obligatoire), réinitialisation du mot de passe, ajout d\'un technicien avec compte','Sécurité : un compte au mot de passe non changé n\'a accès à aucune donnée']},
  {v:'1.5.0', d:'2026-12-18', n:['Connexion avec Microsoft Entra ID','Droits : seuls les administrateurs modifient la vue Semaine et voient Administration ; chaque technicien modifie uniquement son propre calendrier (Mon calendrier)']},

@@ -2,6 +2,9 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.6.2 (2026-12-18)
+- Mises à jour : détection automatique d'une nouvelle version (vérification toutes les 5 min et au retour sur l'onglet), rechargement sans cache, bouton « Vérifier les mises à jour »
+
 ## 1.6.1 (2026-12-18)
 - Écran de connexion simplifié : e-mail SFPD + mot de passe (Microsoft, lien et code masqués, réactivables via showAltLogin dans config.js) ; validation avec la touche Entrée
 
