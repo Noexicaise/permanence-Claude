@@ -1,5 +1,10 @@
-self.APP_VERSION = '1.2.0';
+self.APP_VERSION = '1.5.0';
 self.CHANGELOG = [
+ {v:'1.5.0', d:'2026-12-18', n:['Connexion avec Microsoft Entra ID','Droits : seuls les administrateurs modifient la vue Semaine et voient Administration ; chaque technicien modifie uniquement son propre calendrier (Mon calendrier)']},
+ {v:'1.4.0', d:'2026-12-17', n:['Mot de passe provisoire à changer obligatoirement à la première connexion ; bouton « Mot de passe » ; case « Mdp à changer » en Administration']},
+ {v:'1.3.1', d:'2026-12-17', n:['Légende FR/NL expliquant chaque code (onglets Semaine et Mon calendrier)']},
+ {v:'1.3.0', d:'2026-12-17', n:['Interface bilingue FR / NL (bouton FR-NL, langue par défaut selon la fiche du technicien ou le navigateur)']},
+ {v:'1.2.1', d:'2026-12-17', n:['Équité : la moyenne et les écarts ne comptent que les jours écoulés (prévisionnel si la période est entièrement à venir)']},
  {v:'1.2.0', d:'2026-12-17', n:['Échange de permanences entre collègues (proposition, acceptation, refus) — onglet Mon calendrier']},
  {v:'1.1.0', d:'2026-12-16', n:['Synthèse : équité de la charge (demi-jours vs moyenne Helpdesk) et export CSV','Alertes : proposition de planning pour les jours en manque','Nouvelle « Vue annuelle » : carte de chaleur de la couverture','Verrouillage de période, historique des modifications, garde-fous week-ends/fériés (base de données)','Impression de la semaine','Numéro de version, nouveautés et mise à jour automatique']},
  {v:'1.0.2', d:'2026-12-15', n:['Thème Logo et modes Auto / Clair / Sombre']},

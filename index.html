@@ -41,18 +41,21 @@ th:first-child,td:first-child{text-align:left}th{font-weight:600}
 </style></head>
 <body><div id="app"></div><div id="toast" hidden></div>
 <script src="version.js"></script>
+<script src="i18n.js"></script>
 <script src="config.js"></script>
 <script>
 (()=>{
 const C=Object.assign({requireLogin:true},window.PERMANENCE_CONFIG),app=document.getElementById('app');
 const CODES={AM:['Matin','#BDD7EE'],PM:['Après-midi','#F8CBAD'],ALL:['Journée complète','#C6E0B4'],TW:['Télétravail','#D9D2E9'],N:['Nouvelle entrée','#D9D9D9'],PT:['Temps partiel','#FFE699'],H:['Congé','#F8BBD0'],B:['Bruxelles','#80CBC4'],M:['Maladie','#F28B82'],S:['Syndicat','#CE93D8'],TR:['Formation','#FFB74D'],R:['Bureau régional','#BCAAA4']};
+const CX={AM:"Permanence du matin. Compte dans la couverture (Helpdesk).",PM:"Permanence de l'après-midi. Compte dans la couverture (Helpdesk).",ALL:"Permanence toute la journée (matin et après-midi). Compte dans la couverture (Helpdesk).",TW:"Télétravail. Ne compte pas comme permanence.",N:"Nouvelle entrée dans l'équipe. Ne compte pas comme permanence.",PT:"Temps partiel : jour non travaillé. Ne compte pas comme permanence.",H:"Congé. Ne compte pas comme permanence.",B:"Journée passée à Bruxelles. Ne compte pas comme permanence.",M:"Absence pour maladie.",S:"Absence pour activité syndicale.",TR:"Journée de formation.",R:"Journée passée dans un bureau régional. Ne compte pas comme permanence."};
+const legend=()=>`<details class=card><summary style="cursor:pointer"><b>Légende des codes</b></summary><table style="margin-top:8px">${Object.keys(CODES).map(c=>`<tr><td style="width:60px">${chip(c)}</td><td style="text-align:left;width:170px"><b>${CODES[c][0]}</b></td><td style="text-align:left">${CX[c]}</td></tr>`).join('')}</table></details>`;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const p2=n=>String(n).padStart(2,'0'),U=s=>{const[a,b,c]=s.split('-');return new Date(Date.UTC(a,b-1,c))},I=d=>`${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`;
 const add=(s,n)=>{const d=U(s);d.setUTCDate(d.getUTCDate()+n);return I(d)},dow=s=>(U(s).getUTCDay()+6)%7,mon=s=>add(s,-dow(s));
 const wk=s=>{const d=U(s);d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));return Math.ceil(((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5+1)/7)};
 const today=()=>{const n=new Date();return`${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}`};
 const DN=['lun','mar','mer','jeu','ven'],MN='janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' ');
-const fd=s=>`${DN[dow(s)]} ${+s.slice(8)} ${MN[+s.slice(5,7)-1].slice(0,4)}.`;
+const MS=[],fd=s=>`${DN[dow(s)]} ${+s.slice(8)} ${MS[+s.slice(5,7)-1]}`;
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return I(new Date(Date.UTC(y,mo-1,da)))}
 const be=y=>{const e=easter(y);return[[`${y}-01-01`,'Nouvel An'],[add(e,1),'Lundi de Pâques'],[`${y}-05-01`,'Fête du Travail'],[add(e,39),'Ascension'],[add(e,50),'Lundi de Pentecôte'],[`${y}-07-21`,'Fête nationale'],[`${y}-08-15`,'Assomption'],[`${y}-11-01`,'Toussaint'],[`${y}-11-11`,'Armistice'],[`${y}-12-25`,'Noël']]};
 
@@ -63,12 +66,15 @@ const vis=()=>S.techs.filter(t=>t.active);
 function cov(d){if(S.hol.has(d))return{h:S.hol.get(d)};const r={am:[],pm:[]};for(const t of vis()){if(t.role!=='HELPDESK')continue;const c=S.ent.get(K(t.id,d));if(c==='AM'||c==='ALL')r.am.push(t.name);if(c==='PM'||c==='ALL')r.pm.push(t.name)}r.ok=r.am.length>=S.set.min_am&&r.pm.length>=S.set.min_pm;return r}
 const pips=(n,m)=>'<span class=pip></span>'.repeat(n)+'<span class="pip m"></span>'.repeat(Math.max(0,m-n));
 const chip=c=>c?`<span class=chip style="--c:${CODES[c][1]}" title="${CODES[c][0]}">${c}</span>`:'';
-function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+function toast(m){const t=$('#toast');t.textContent=I18N.t(m);t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 
 const lsg=k=>{try{return localStorage.getItem(k)}catch{return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const TH={mode:lsg('perm-mode')||'auto',pal:lsg('perm-pal')||'default'},mq=matchMedia('(prefers-color-scheme:dark)'),ML={auto:'◐ Auto',light:'☀ Clair',dark:'☾ Sombre'};
 function theme(){const r=document.documentElement;r.dataset.mode=TH.mode==='auto'?(mq.matches?'dark':'light'):TH.mode;r.dataset.pal=TH.pal}
 mq.addEventListener('change',theme);theme();
+let LANG='fr';
+function setLang(l){LANG=l;self.__nl=l==='nl';lss('perm-lang',l);const x=I18N.L[l];DN.splice(0,5,...x.dn);MN.splice(0,12,...x.mn);MS.splice(0,12,...x.ms);document.documentElement.lang=l}
+setLang(lsg('perm-lang')||((navigator.language||'').slice(0,2)==='nl'?'nl':'fr'));
 // ---------- persistance
 let sb=null;const LS='permanence-demo-v1';
 function seedDemo(){const y=S.year,techs=['Martin Alex','Dubois Chloé','Peeters Jan','Janssens Eva','Lambert Hugo','Claes Tom','Simon Léa','Maes Noor'].map((n,i)=>({id:'t'+i,name:n,language:i%3==2?'NL':'FR',role:i<6?'HELPDESK':'AMG',email:null,is_manager:i==7,active:true,sort:i}));const ent=[];
@@ -96,33 +102,33 @@ const db={
 function vWeek(){const ds=[0,1,2,3,4].map(i=>add(S.ws,i)),ts=vis(),n=ds.filter(d=>!S.hol.has(d)).length*(S.set.min_am+S.set.min_pm);
  let got=0,body='';for(const d of ds){const c=cov(d);if(!c.h)got+=c.am.length+c.pm.length}
  const row=(lab,f)=>`<tr><td><b>${lab}</b></td>${ds.map(d=>{const c=cov(d);return c.h?'<td class=hol></td>':f(c)}).join('')}</tr>`;
- for(const t of ts)body+=`<tr><td>${esc(t.name)}<span class=tag>${t.language} · ${t.role==='HELPDESK'?'Helpdesk':t.role}</span></td>${ds.map(d=>{const h=S.hol.has(d);return h?'<td class=hol></td>':`<td class="${can(t.id)?'ed':''}" data-a=cell data-t="${t.id}" data-d="${d}">${chip(S.ent.get(K(t.id,d)))||'&nbsp;'}</td>`}).join('')}</tr>`;
+ for(const t of ts)body+=`<tr><td>${esc(t.name)}<span class=tag>${t.language} · ${t.role==='HELPDESK'?'Helpdesk':t.role}</span></td>${ds.map(d=>{const h=S.hol.has(d);return h?'<td class=hol></td>':`<td class="${mgr()?'ed':''}" data-a=cell data-t="${t.id}" data-d="${d}">${chip(S.ent.get(K(t.id,d)))||'&nbsp;'}</td>`}).join('')}</tr>`;
  const cv=(k,m)=>c=>`<td class="${c[k].length<m?'gap':''}"><b>${c[k].length}/${m}</b><br>${pips(c[k].length,m)}<small>${esc(c[k].map(x=>x.split(' ')[0]).join(', '))}</small></td>`;
  return`<div class=bar><button class=b data-a=wk data-n=-7>‹ Précédente</button><button class=b data-a=wk data-n=0>Aujourd'hui</button><button class=b data-a=wk data-n=7>Suivante ›</button><input type=date value="${S.ws}" data-a=wgo><b>Semaine ${wk(S.ws)}</b><span class=mut>Demandé : ${n} · Affecté : ${got}</span><button class=b onclick="print()">Imprimer</button></div>
  <div class=card><table><thead><tr><th>Technicien</th>${ds.map(d=>`<th>${fd(d)}${S.hol.has(d)?`<small>${esc(S.hol.get(d))}</small>`:''}</th>`).join('')}</tr></thead><tbody>${body}
  ${row('Perm AM',cv('am',S.set.min_am))}${row('Perm PM',cv('pm',S.set.min_pm))}${row('Contrôle',c=>`<td class="${c.ok?'':'gap'}"><b>${c.ok?'OK':'⚠ Manque '+(c.am.length<S.set.min_am?'AM ':'')+(c.pm.length<S.set.min_pm?'PM':'')}</b></td>`)}</tbody></table></div>
- <p class=mut>Seuls les techniciens au rôle Helpdesk comptent dans la couverture. Seuls AM, PM et ALL sont des permanences.</p>`}
+ <p class=mut>Seuls les techniciens au rôle Helpdesk comptent dans la couverture. Seuls AM, PM et ALL sont des permanences.</p>${legend()}`}
 
 function swCard(){if(S.mode!=='sb'||!S.me)return'';const m=S.me.id,tn=i=>esc(S.techs.find(t=>t.id===i)?.name||'?'),sw=S.swaps||[],
  lab=x=>`${tn(x.from_tech)} ↔ ${tn(x.to_tech)} : ${S.ent.get(K(x.from_tech,x.date_from))||''} du ${fd(x.date_from)}${x.date_to?` contre ${fd(x.date_to)}`:' (cession)'}`,
  row=(x,b)=>`<div class=row style="cursor:default"><span>${lab(x)}</span><span>${b}</span></div>`,y=(x,v,l,c)=>`<button class="b ${c}" data-a=swa data-id=${x.id} data-y=${v}>${l}</button>`;
  return`<div class=card><b>Échanges de permanences</b>${sw.filter(x=>x.to_tech===m).map(x=>row(x,y(x,1,'Accepter','p')+' '+y(x,0,'Refuser',''))).join('')}${sw.filter(x=>x.from_tech===m).map(x=>row(x,y(x,0,'Annuler',''))).join('')}
  <div class=bar style="margin-top:8px"><span>Ma permanence du</span><input type=date id=sw_d1><span>avec</span><select id=sw_to>${vis().filter(t=>t.id!==m).map(t=>`<option value=${t.id}>${esc(t.name)}</option>`).join('')}</select><span>contre sa perm du (facultatif)</span><input type=date id=sw_d2><button class="b p" data-a=swp>Proposer</button></div></div>`}
-function vYear(){const ts=vis();if(!ts.find(t=>t.id===S.tech))S.tech=(S.me&&S.me.id)||ts[0]?.id;const y=S.year,ro=!can(S.tech);
+function vYear(){const ts=mgr()?vis():vis().filter(t=>S.me&&t.id===S.me.id);if(!ts.find(t=>t.id===S.tech))S.tech=(S.me&&S.me.id)||ts[0]?.id;const y=S.year,ro=!can(S.tech);
  const pal=Object.keys(CODES).map(c=>`<button class="chip ${S.brush===c?'on':''}" style="--c:${CODES[c][1]}" data-a=brush data-c="${c}" title="${CODES[c][0]}">${c}</button>`).join('')+`<button class="b ${S.brush==='-'?'on':''}" data-a=brush data-c="-">Effacer</button>`;
  const mo=m=>{const f=`${y}-${p2(m)}-01`;let h='',d=mon(f);const end=I(new Date(Date.UTC(y,m,0)));for(;d<=end;d=add(d,7)){h+=`<tr><td class=wl data-a=wkpaint data-d="${d}">S${wk(d)}</td>`;for(let i=0;i<5;i++){const x=add(d,i);if(x.slice(5,7)!==p2(m)){h+='<td></td>';continue}const c=S.ent.get(K(S.tech,x));h+=S.hol.has(x)?`<td class="d hol" title="${esc(S.hol.get(x))}"><i>${+x.slice(8)}</i></td>`:`<td class="d${c?' k':''}" data-d="${x}" style="--c:${c?CODES[c][1]:'var(--surf)'}"><i>${+x.slice(8)}</i>${c||''}</td>`}h+='</tr>'}
   return`<div class=card><b>${MN[m-1]}</b><table><thead><tr><th></th>${DN.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table></div>`};
  return`${swCard()}<div class=bar><select data-a=tsel>${ts.map(t=>`<option value="${t.id}" ${t.id===S.tech?'selected':''}>${esc(t.name)}</option>`).join('')}</select>${ro?'<span class=mut>Lecture seule</span>':'<span class=mut>Choisissez un code puis cliquez ou glissez sur les jours ; cliquez sur « S » pour remplir la semaine.</span>'}</div>
- ${ro?'':`<div class="bar pal">${pal}</div>`}<div class=months>${[...Array(12)].map((_,i)=>mo(i+1)).join('')}</div>`}
+ ${ro?'':`<div class="bar pal">${pal}</div>`}${legend()}<div class=months>${[...Array(12)].map((_,i)=>mo(i+1)).join('')}</div>`}
 
 function vSum(){const a=S.per?`${S.year}-${p2(S.per)}-01`:`${S.year}-01-01`,z=S.per?I(new Date(Date.UTC(S.year,S.per,0))):`${S.year}-12-31`,cs=Object.keys(CODES),T={};
  for(const t of vis())T[t.id]=Object.fromEntries(cs.map(c=>[c,0]));
  for(const[k,c]of S.ent){const[t,d]=k.split('|');if(T[t]&&d>=a&&d<=z&&dow(d)<5&&!S.hol.has(d))T[t][c]++}
  const tot=Object.fromEntries(cs.map(c=>[c,0]));let g=0;
- const hd=t=>{const r=T[t.id];return r.AM+r.PM+2*r.ALL},hs=vis().filter(t=>t.role==='HELPDESK'),avg=hs.length?hs.reduce((a,t)=>a+hd(t),0)/hs.length:0;
+ const td=today(),prev=td<a,cut=prev?z:td<z?td:z,E={};vis().forEach(t=>E[t.id]=0);for(const[k,c]of S.ent){const[t,d]=k.split('|');if(E[t]!==undefined&&d>=a&&d<=cut&&dow(d)<5&&!S.hol.has(d))E[t]+=c==='AM'||c==='PM'?1:c==='ALL'?2:0}const hd=t=>E[t.id],hs=vis().filter(t=>t.role==='HELPDESK'),avg=hs.length?hs.reduce((a,t)=>a+hd(t),0)/hs.length:0;
  const rows=vis().map(t=>{const r=T[t.id],s=r.AM+r.PM+r.ALL;g+=s;cs.forEach(c=>tot[c]+=r[c]);return`<tr><td>${esc(t.name)}</td>${cs.map(c=>`<td>${r[c]||''}</td>`).join('')}<td><b>${s}</b></td><td>${hd(t)}</td><td>${t.role==='HELPDESK'?`<span class=chip style="--c:${Math.abs(hd(t)-avg)<=Math.max(2,avg*.15)?'#C6E0B4':hd(t)>avg?'#F8CBAD':'#BDD7EE'}">${hd(t)-avg>=0?'+':''}${(hd(t)-avg).toFixed(1)}</span>`:''}</td></tr>`}).join('');
  return`<div class=bar><select data-a=per><option value=0>Année ${S.year}</option>${MN.map((m,i)=>`<option value=${i+1} ${S.per==i+1?'selected':''}>${m}</option>`).join('')}</select><button class=b data-a=csv>Exporter CSV</button></div>
- <div class=card><table><thead><tr><th>Technicien</th>${cs.map(c=>`<th>${chip(c)}</th>`).join('')}<th>Total perms<small>AM+PM+ALL</small></th><th>Demi-j.<small>AM+PM+2×ALL</small></th><th>vs moyenne<small>${avg.toFixed(1)}</small></th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${cs.map(c=>`<td><b>${tot[c]}</b></td>`).join('')}<td><b>${g}</b></td><td></td><td></td></tr></tbody></table></div>`}
+ <div class=card><table><thead><tr><th>Technicien</th>${cs.map(c=>`<th>${chip(c)}</th>`).join('')}<th>Total perms<small>AM+PM+ALL</small></th><th>Demi-j.<small>${prev?'prévisionnel':'au '+fd(cut)}</small></th><th>vs moyenne<small>moy. ${avg.toFixed(1)}</small></th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${cs.map(c=>`<td><b>${tot[c]}</b></td>`).join('')}<td><b>${g}</b></td><td></td><td></td></tr></tbody></table></div><p class=mut>Demi-journées = AM + PM + 2×ALL, ${prev?'sur la période planifiée (aucun jour écoulé)':'comptées jusqu\'à aujourd\'hui, jours futurs exclus'} ; moyenne calculée sur le rôle Helpdesk.</p>`}
 
 function vAlert(){const out=[],t0=today();for(let d=`${S.year}-01-01`;d<=`${S.year}-12-31`;d=add(d,1)){if(dow(d)>4||(S.up&&d<t0))continue;const c=cov(d);if(!c.h&&!c.ok)out.push([d,c])}
  S._out=out.map(x=>x[0]);return`<div class=bar><label><input type=checkbox data-a=up ${S.up?'checked':''}> Seulement à venir</label>${mgr()?'<button class="b p" data-a=sug>Proposer un planning</button>':''}<b>${out.length} jour(s) sous le minimum (AM ≥ ${S.set.min_am}, PM ≥ ${S.set.min_pm})</b></div>${S.sug?sugCard():''}
@@ -132,12 +138,13 @@ function vAdmin(){if(!mgr())return'<p class=mut>Réservé aux responsables.</p>'
  const sel=(v,o)=>o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
  return`<div class=card><b>Minimums par jour</b><div class=bar style="margin-top:8px">AM <input type=number min=0 style="width:60px" value=${S.set.min_am} data-a=set data-k=min_am> PM <input type=number min=0 style="width:60px" value=${S.set.min_pm} data-a=set data-k=min_pm></div></div>
  <div class=card><b>Verrouillage</b><div class=bar style="margin-top:8px">Verrouillé jusqu'au <input type=date value="${S.set.lock_until||''}" data-a=set data-k=lock_until><span class=mut>(les responsables peuvent toujours modifier)</span>${S.mode==='sb'?'<button class=b data-a=hist>Afficher l\'historique</button>':''}</div>${S.hist?S.hist.map(h=>`<div class=row style="cursor:default"><span>${new Date(h.at).toLocaleString('fr-BE')} · ${esc(h.by_name||'?')}</span><span>${esc(S.techs.find(t=>t.id===h.tech_id)?.name||'')} ${h.date} : ${h.old_code||'∅'} → ${h.new_code||'∅'}</span></div>`).join(''):''}</div>
- <div class=card><b>Équipe</b><table><thead><tr><th>Nom</th><th>Langue</th><th>Rôle</th><th>E-mail (connexion)</th><th>Resp.</th><th>Actif</th><th></th></tr></thead><tbody>${S.techs.map(t=>`<tr><td><input value="${esc(t.name)}" data-a=tf data-id="${t.id}" data-f=name></td><td><select data-a=tf data-id="${t.id}" data-f=language>${sel(t.language,['FR','NL'])}</select></td><td><select data-a=tf data-id="${t.id}" data-f=role>${sel(t.role,['HELPDESK','AMG','OTHER'])}</select></td><td><input type=email value="${esc(t.email)}" data-a=tf data-id="${t.id}" data-f=email></td><td><input type=checkbox ${t.is_manager?'checked':''} data-a=tf data-id="${t.id}" data-f=is_manager></td><td><input type=checkbox ${t.active?'checked':''} data-a=tf data-id="${t.id}" data-f=active></td><td><button class=b data-a=rmt data-id="${t.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>
+ <div class=card><b>Équipe</b><table><thead><tr><th>Nom</th><th>Langue</th><th>Rôle</th><th>E-mail (connexion)</th><th>Resp.</th><th>Actif</th><th>Mdp à changer</th><th></th></tr></thead><tbody>${S.techs.map(t=>`<tr><td><input value="${esc(t.name)}" data-a=tf data-id="${t.id}" data-f=name></td><td><select data-a=tf data-id="${t.id}" data-f=language>${sel(t.language,['FR','NL'])}</select></td><td><select data-a=tf data-id="${t.id}" data-f=role>${sel(t.role,['HELPDESK','AMG','OTHER'])}</select></td><td><input type=email value="${esc(t.email)}" data-a=tf data-id="${t.id}" data-f=email></td><td><input type=checkbox ${t.is_manager?'checked':''} data-a=tf data-id="${t.id}" data-f=is_manager></td><td><input type=checkbox ${t.active?'checked':''} data-a=tf data-id="${t.id}" data-f=active></td><td><input type=checkbox ${t.must_change?'checked':''} data-a=tf data-id="${t.id}" data-f=must_change></td><td><button class=b data-a=rmt data-id="${t.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>
  <div class=bar style="margin-top:8px"><input id=nn placeholder="Nom Prénom"><button class="b p" data-a=addt>Ajouter</button></div></div>
  <div class=card><b>Jours fériés ${S.year}</b><div class=bar style="margin-top:8px"><input type=date id=hd><input id=hl placeholder="Libellé"><button class="b p" data-a=addh>Ajouter</button><button class=b data-a=genh>Générer les jours fériés belges</button></div>
  ${[...S.hol].filter(([d])=>d.startsWith(S.year)).sort().map(([d,l])=>`<div class=row style="cursor:default"><span>${fd(d)} — ${esc(l)}</span><button class=b data-a=rmh data-d="${d}">Retirer</button></div>`).join('')}</div>`}
 
-function vLogin(){return`<div class=card style="max-width:380px;margin:40px auto"><b>Connexion</b><p class=mut>Entrez votre e-mail professionnel : vous recevrez un lien de connexion.</p><div class=bar><input id=em type=email value="${esc(S.email)}" placeholder="prenom.nom@..." style="flex:1"><button class="b p" data-a=login>Recevoir le lien</button></div><p class=mut>Ou avec un mot de passe :</p><div class=bar><input id=pw type=password placeholder="Mot de passe" style="flex:1"><button class="b p" data-a=pwd>Se connecter</button></div><p class=mut>Si le lien ne fonctionne pas (messagerie qui le pré-ouvre), saisissez le code reçu dans le même e-mail :</p><div class=bar><input id=cd inputmode=numeric placeholder="Code" style="flex:1"><button class=b data-a=code>Valider le code</button></div>${S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:''}</div>`}
+function vPwd(){return`<div class=card style="max-width:380px;margin:40px auto"><b>Choisissez votre mot de passe</b><p class=mut>Minimum 10 caractères. Vous l'utiliserez pour vos prochaines connexions.</p><div class=bar><input id=pw1 type=password autocomplete=new-password placeholder="Nouveau mot de passe" style="flex:1"></div><div class=bar><input id=pw2 type=password autocomplete=new-password placeholder="Mot de passe (confirmation)" style="flex:1"><button class="b p" data-a=setpw>Enregistrer</button></div>${S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:''}</div>`}
+function vLogin(){return`<div class=card style="max-width:380px;margin:40px auto"><b>Connexion</b><div class=bar style="margin-top:8px"><button class="b p" data-a=ms style="flex:1">Se connecter avec Microsoft</button></div><p class=mut>Entrez votre e-mail professionnel : vous recevrez un lien de connexion.</p><div class=bar><input id=em type=email value="${esc(S.email)}" placeholder="prenom.nom@..." style="flex:1"><button class="b p" data-a=login>Recevoir le lien</button></div><p class=mut>Ou avec un mot de passe :</p><div class=bar><input id=pw type=password placeholder="Mot de passe" style="flex:1"><button class="b p" data-a=pwd>Se connecter</button></div><p class=mut>Si le lien ne fonctionne pas (messagerie qui le pré-ouvre), saisissez le code reçu dans le même e-mail :</p><div class=bar><input id=cd inputmode=numeric placeholder="Code" style="flex:1"><button class=b data-a=code>Valider le code</button></div>${S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:''}</div>`}
 
 function vHeat(){const y=S.year,n={g:0,o:0,r:0};let cols='';
  for(let d=mon(`${y}-01-01`);d<=`${y}-12-31`;d=add(d,7)){let c='';for(let i=0;i<5;i++){const x=add(d,i);if(x.slice(0,4)!=y){c+='<i class=hc></i>';continue}const v=cov(x),m=v.h?-1:Math.max(0,S.set.min_am-v.am.length)+Math.max(0,S.set.min_pm-v.pm.length),k=v.h?'h':m==0?'g':m==1?'o':'r';if(!v.h)n[k]++;
@@ -155,17 +162,18 @@ function render(){
  const V={week:['Semaine',vWeek],heat:['Vue annuelle',vHeat],year:['Mon calendrier',vYear],sum:['Synthèse',vSum],alert:['Alertes',vAlert],admin:['Administration',vAdmin]};
  const login=S.mode==='sb'&&C.requireLogin&&!S.session,nomem=S.mode==='sb'&&C.requireLogin&&S.session&&!S.me;
  const yrs=[...new Set([S.year-1,S.year,S.year+1])];
- app.innerHTML=`<header><img class=logo src="logo.png" alt=""><h1>Permanences</h1><nav>${Object.entries(V).map(([k,[l]])=>`<button class="${S.view===k?'on':''}" data-a=nav data-v=${k}>${l}</button>`).join('')}</nav>
+ app.innerHTML=`<header><img class=logo src="logo.png" alt=""><h1>Permanences</h1><nav>${Object.entries(V).filter(([k])=>k!=='admin'||mgr()).map(([k,[l]])=>`<button class="${S.view===k?'on':''}" data-a=nav data-v=${k}>${l}</button>`).join('')}</nav>
  <select data-a=year aria-label="Année">${yrs.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select>
- <button class="b o" data-a=mode title="Mode d'affichage">${ML[TH.mode]}</button><button class="b o" data-a=pal title="Palette de couleurs">Thème : ${TH.pal==='brand'?'Logo':'Classique'}</button>
- ${S.mode==='demo'?'<span class=tag style="color:#cfd6e4">Mode démo (données locales)</span>':S.session?`<button class="b o" data-a=logout>Déconnexion</button>`:''}</header>
- <main>${login?vLogin():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · <button class=b data-a=cl>Nouveautés</button></footer>`}
+ <button class="b o" data-a=mode title="Mode d'affichage">${ML[TH.mode]}</button><button class="b o" data-a=lang title="Langue / Taal">${LANG==='nl'?'FR':'NL'}</button><button class="b o" data-a=pal title="Palette de couleurs">Thème : ${TH.pal==='brand'?'Logo':'Classique'}</button>
+ ${S.mode==='demo'?'<span class=tag style="color:#cfd6e4">Mode démo (données locales)</span>':S.session?`<button class="b o" data-a=pwform>Mot de passe</button><button class="b o" data-a=logout>Déconnexion</button>`:''}</header>
+ <main>${login?vLogin():(S.mode==='sb'&&S.me&&(S.me.must_change||S.chg))?vPwd():nomem?'<div class=card>Votre adresse n\'est pas enregistrée dans l\'équipe. Demandez à un responsable de l\'ajouter.</div>':V[S.view][1]()}${S.cl?clCard():''}</main><footer class=mut style="text-align:center;padding:12px">Permanences v${APP_VERSION} · <button class=b data-a=cl>Nouveautés</button></footer>`}
 
+{const _r=render;render=()=>{_r();if(self.__nl)I18N.apply(app)}}
 // ---------- événements
 function commit(t,ds,c){if(!can(t))return;ds=ds.filter(d=>dow(d)<5&&!S.hol.has(d)&&(mgr()||!S.set.lock_until||d>S.set.lock_until));if(!ds.length)return;db.put(t,ds,c);render()}
 function pop(el){const r=el.getBoundingClientRect(),p=$('#pop')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'pop'}));
  p.innerHTML=Object.keys(CODES).map(c=>`<button class=chip style="--c:${CODES[c][1]};cursor:pointer" data-a=pick data-c="${c}" title="${CODES[c][0]}">${c}</button>`).join('')+'<button class=b data-a=pick data-c="-">Effacer</button>';
- p.style.top=scrollY+r.bottom+4+'px';p.style.left=Math.min(scrollX+r.left,innerWidth-240)+'px';S.pop={t:el.dataset.t,d:el.dataset.d}}
+ p.style.top=scrollY+r.bottom+4+'px';p.style.left=Math.min(scrollX+r.left,innerWidth-240)+'px';S.pop={t:el.dataset.t,d:el.dataset.d};if(self.__nl)I18N.apply(p)}
 const closePop=()=>{$('#pop')?.remove();S.pop=null};
 let paint=null;
 const hit=el=>{if(el&&el.dataset.d&&!el.classList.contains('hol')){paint.add(el.dataset.d);el.classList.add('pre')}};
@@ -174,7 +182,7 @@ app.addEventListener('pointerover',e=>{if(paint&&e.pointerType!=='touch')hit(e.t
 addEventListener('pointerup',()=>{if(paint&&paint.size)commit(S.tech,[...paint],S.brush==='-'?null:S.brush);paint=null});
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a){closePop();return}const k=a.dataset.a,D=a.dataset;
  if(k!=='cell')closePop();
- if(k==='nav'){S.view=D.v;render()}
+ if(k==='nav'){S.view=D.v;S.chg=false;render()}
  else if(k==='swp'){const d1=$('#sw_d1').value,d2=$('#sw_d2').value||null,to=$('#sw_to').value;if(!d1||!to){toast('Choisissez une date et un collègue');return}if(!['AM','PM','ALL'].includes(S.ent.get(K(S.me.id,d1)))){toast("Vous n'avez pas de permanence ce jour-là");return}await run(sb.from('swaps').insert({from_tech:S.me.id,to_tech:to,date_from:d1,date_to:d2}));await boot(true)}
  else if(k==='swa'){await run(sb.rpc('answer_swap',{sid:+D.id,accept:D.y==='1'}));await boot(true)}
  else if(k==='cl'){S.cl=!S.cl;render()}
@@ -183,22 +191,26 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k==='apply'){const l=S.sug.filter(x=>x.t);S.sug=null;for(const x of l)await db.put(x.t,[x.d],x.c);render();toast(l.length+' permanence(s) ajoutée(s)')}
  else if(k==='hist'){const{data}=await sb.from('entries_log').select('*').order('at',{ascending:false}).limit(50);S.hist=data||[];render()}
  else if(k==='csv'){const r=[...document.querySelectorAll('.card table tr')].map(t=>[...t.children].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(';')),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download=`synthese-${S.year}${S.per?'-'+p2(S.per):''}.csv`;a.click()}
+ else if(k==='lang'){setLang(LANG==='nl'?'fr':'nl');render()}
+ else if(k==='pwform'){S.chg=true;S.err='';render()}
+ else if(k==='setpw'){const a=$('#pw1').value,b=$('#pw2').value;if(a.length<10||a!==b){S.err=a!==b?'Les deux mots de passe sont différents.':'Minimum 10 caractères.';render();return}const{error}=await sb.auth.updateUser({password:a});if(error){S.err=error.message;render();return}await sb.rpc('password_changed');S.err='';S.chg=false;toast('Mot de passe enregistré');await boot(true)}
  else if(k==='mode'){TH.mode={auto:'light',light:'dark',dark:'auto'}[TH.mode];lss('perm-mode',TH.mode);theme();render()}
  else if(k==='pal'){TH.pal=TH.pal==='brand'?'default':'brand';lss('perm-pal',TH.pal);theme();render()}
  else if(k==='wk'){S.ws=+D.n?add(S.ws,+D.n):mon(today());render()}
- else if(k==='cell'){e.stopPropagation();closePop();if(can(D.t))pop(a)}
+ else if(k==='cell'){e.stopPropagation();closePop();if(mgr())pop(a)}
  else if(k==='pick'&&S.pop){commit(S.pop.t,[S.pop.d],D.c==='-'?null:D.c)}
  else if(k==='brush'){S.brush=D.c;render()}
  else if(k==='wkpaint'&&can(S.tech)){commit(S.tech,[0,1,2,3,4].map(i=>add(D.d,i)),S.brush==='-'?null:S.brush)}
  else if(k==='goto'){S.ws=mon(D.d);S.view='week';render()}
  else if(k==='addt'){const n=$('#nn').value.trim();if(n){await db.tech({name:n,language:'FR',role:'HELPDESK',email:null,is_manager:false,active:true,sort:S.techs.length});render()}}
- else if(k==='rmt'&&confirm('Supprimer ce technicien et toutes ses saisies ?')){await db.rmTech(D.id);render()}
+ else if(k==='rmt'&&confirm(I18N.t('Supprimer ce technicien et toutes ses saisies ?'))){await db.rmTech(D.id);render()}
  else if(k==='addh'){const d=$('#hd').value,l=$('#hl').value.trim();if(d&&l){await db.hol(d,l);render()}}
  else if(k==='genh'){for(const[d,l]of be(S.year))await db.hol(d,l);render()}
  else if(k==='rmh'){await db.rmHol(D.d);render()}
  else if(k==='login'){S.email=$('#em').value.trim();const{error}=await sb.auth.signInWithOtp({email:S.email,options:{emailRedirectTo:location.origin+location.pathname}});S.err=error?error.message:'';render();if(!error)toast('Lien envoyé : consultez votre boîte mail.')}
  else if(k==='code'){S.email=$('#em').value.trim();const{data,error}=await sb.auth.verifyOtp({email:S.email,token:$('#cd').value.trim(),type:'email'});if(error){S.err=error.message;render()}else{S.err='';S.session=data.session;await boot(true)}}
  else if(k==='pwd'){S.email=$('#em').value.trim();const{data,error}=await sb.auth.signInWithPassword({email:S.email,password:$('#pw').value});if(error){S.err=error.message;render()}else{S.err='';S.session=data.session;await boot(true)}}
+ else if(k==='ms'){const{error}=await sb.auth.signInWithOAuth({provider:'azure',options:{scopes:'email',redirectTo:location.origin+location.pathname}});if(error){S.err=error.message;render()}}
  else if(k==='logout'){await sb.auth.signOut();S.me=null;S.session=null;render()}});
 document.addEventListener('change',async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,v=a.type==='checkbox'?a.checked:a.value;
  if(k==='year'){S.year=+v;S.ws=null;await boot(true)}
@@ -214,6 +226,7 @@ async function boot(keep){
    sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);S.session=(await sb.auth.getSession()).data.session;
    sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!S.session){S.session=s;boot(true)}})}
   if(S.mode==='demo'||!C.requireLogin||S.session)await load();
+  if(!lsg('perm-lang')&&S.me&&S.me.language)setLang(S.me.language.toLowerCase());
   if(S.mode==='sb'&&!rt&&(S.session||!C.requireLogin))rt=sb.channel('perm').on('postgres_changes',{event:'*',schema:'public'},p=>{const n=p.new,o=p.old,t=p.table;
    if(t==='entries'){const r=p.eventType==='DELETE'?o:n,key=K(r.tech_id,r.date);p.eventType==='DELETE'?S.ent.delete(key):S.ent.set(key,n.code)}else boot(true).then(()=>0);if(!paint&&!S.pop)render()}).subscribe();
  }catch(e){S.err=e.message||String(e);toast('Erreur : '+S.err)}

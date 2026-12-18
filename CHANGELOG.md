@@ -1,0 +1,40 @@
+# Changelog
+
+Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
+
+## 1.5.0 (2026-12-18)
+- Connexion avec Microsoft Entra ID
+- Droits : seuls les administrateurs modifient la vue Semaine et voient Administration ; chaque technicien modifie uniquement son propre calendrier (Mon calendrier)
+
+## 1.4.0 (2026-12-17)
+- Mot de passe provisoire à changer obligatoirement à la première connexion ; bouton « Mot de passe » ; case « Mdp à changer » en Administration
+
+## 1.3.1 (2026-12-17)
+- Légende FR/NL expliquant chaque code (onglets Semaine et Mon calendrier)
+
+## 1.3.0 (2026-12-17)
+- Interface bilingue FR / NL (bouton FR-NL, langue par défaut selon la fiche du technicien ou le navigateur)
+
+## 1.2.1 (2026-12-17)
+- Équité : la moyenne et les écarts ne comptent que les jours écoulés (prévisionnel si la période est entièrement à venir)
+
+## 1.2.0 (2026-12-17)
+- Échange de permanences entre collègues (proposition, acceptation, refus) — onglet Mon calendrier
+
+## 1.1.0 (2026-12-16)
+- Synthèse : équité de la charge (demi-jours vs moyenne Helpdesk) et export CSV
+- Alertes : proposition de planning pour les jours en manque
+- Nouvelle « Vue annuelle » : carte de chaleur de la couverture
+- Verrouillage de période, historique des modifications, garde-fous week-ends/fériés (base de données)
+- Impression de la semaine
+- Numéro de version, nouveautés et mise à jour automatique
+
+## 1.0.2 (2026-12-15)
+- Thème Logo et modes Auto / Clair / Sombre
+
+## 1.0.1 (2026-12-14)
+- Connexion par code ou mot de passe
+- Affichage des erreurs de connexion
+
+## 1.0.0 (2026-12-14)
+- Version initiale : semaine, calendrier, synthèse, alertes, administration, Supabase
