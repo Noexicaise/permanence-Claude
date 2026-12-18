@@ -2,6 +2,10 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.6.0 (2026-12-18)
+- Administration : création automatique des accès (prenom.nom@sfpd.fgov.be, mot de passe par défaut côté serveur, changement obligatoire), réinitialisation du mot de passe, ajout d'un technicien avec compte
+- Sécurité : un compte au mot de passe non changé n'a accès à aucune donnée
+
 ## 1.5.0 (2026-12-18)
 - Connexion avec Microsoft Entra ID
 - Droits : seuls les administrateurs modifient la vue Semaine et voient Administration ; chaque technicien modifie uniquement son propre calendrier (Mon calendrier)

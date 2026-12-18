@@ -1,5 +1,6 @@
-self.APP_VERSION = '1.5.0';
+self.APP_VERSION = '1.6.0';
 self.CHANGELOG = [
+ {v:'1.6.0', d:'2026-12-18', n:['Administration : création automatique des accès (prenom.nom@sfpd.fgov.be, mot de passe par défaut côté serveur, changement obligatoire), réinitialisation du mot de passe, ajout d\'un technicien avec compte','Sécurité : un compte au mot de passe non changé n\'a accès à aucune donnée']},
  {v:'1.5.0', d:'2026-12-18', n:['Connexion avec Microsoft Entra ID','Droits : seuls les administrateurs modifient la vue Semaine et voient Administration ; chaque technicien modifie uniquement son propre calendrier (Mon calendrier)']},
  {v:'1.4.0', d:'2026-12-17', n:['Mot de passe provisoire à changer obligatoirement à la première connexion ; bouton « Mot de passe » ; case « Mdp à changer » en Administration']},
  {v:'1.3.1', d:'2026-12-17', n:['Légende FR/NL expliquant chaque code (onglets Semaine et Mon calendrier)']},
