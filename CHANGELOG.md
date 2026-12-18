@@ -2,6 +2,9 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.6.1 (2026-12-18)
+- Écran de connexion simplifié : e-mail SFPD + mot de passe (Microsoft, lien et code masqués, réactivables via showAltLogin dans config.js) ; validation avec la touche Entrée
+
 ## 1.6.0 (2026-12-18)
 - Administration : création automatique des accès (prenom.nom@sfpd.fgov.be, mot de passe par défaut côté serveur, changement obligatoire), réinitialisation du mot de passe, ajout d'un technicien avec compte
 - Sécurité : un compte au mot de passe non changé n'a accès à aucune donnée
