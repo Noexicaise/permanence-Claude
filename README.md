@@ -17,3 +17,7 @@ Ouvrir `index.html` : mode démo, données locales fictives.
 4. Publier sur GitHub Pages (Settings → Pages). **Dépôt privé** conseillé ; ne committez jamais `seed.sql` dans un dépôt public.
 
 Droits : chacun modifie ses propres jours ; les responsables modifient tout. L'accès est limité aux e-mails présents dans la table `technicians` (renseignés dans Administration).
+
+## Import et affichage
+- **Import Excel** (Administration) : charge un classeur au format Calendar_2027.xlsm (une feuille par personne). Aperçu avant import ; les week-ends et jours fériés sont ignorés.
+- **Affichage** : bouton « Affichage » (ou adresse `…/#affichage`) pour projeter qui est de permanence aujourd'hui. Utilisez pour l'écran un compte non administrateur dédié.
