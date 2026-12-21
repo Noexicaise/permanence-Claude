@@ -172,6 +172,49 @@ function vDisplay(){const td=today(),now=new Date(),cur=now.getHours()*60+now.ge
  ${day!==td?`<div class=kcard><b>${S.hol.has(td)?'Jour férié :':'Week-end'}</b> ${S.hol.has(td)?esc(S.hol.get(td)):''} · <span class=mut>Prochain jour ouvré :</span> <b>${lg(day)}</b></div>`:''}
  <div class=kcols>${half('AM','Matin',S.set.min_am)}${half('PM','Après-midi',S.set.min_pm)}</div>
  <div class=kcard><b>Prochains jours</b>${up.map(x=>{const q=cov(x);return`<div class=pc><span>${fd(x)}</span><span>AM ${esc(q.am.map(sn).join(', '))||'—'} · PM ${esc(q.pm.map(sn).join(', '))||'—'}</span></div>`}).join('')}</div></div>`}
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+function zipBlob(files){const te=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const[name,txt]of files){const nb=te.encode(name),d=te.encode(txt),c=crc32(d),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);parts.push(new Uint8Array(h.buffer),nb,d);
+  const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(14,0x21,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);cd.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+d.length}
+ const cs=cd.reduce((a,x)=>a+x.length,0),en=new DataView(new ArrayBuffer(22));en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cs,true);en.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(en.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlsxBook(sheets){const sst=[],si=new Map(),sx=v=>{if(!si.has(v)){si.set(v,sst.length);sst.push(v)}return si.get(v)},xe=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+ NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',codes=Object.keys(CODES);
+ const files=[],n=sheets.length;
+ sheets.forEach((sh,i)=>{const body=sh.rows.map((r,ri)=>{if(!r)return'';const cs=r.map((c,ci)=>{if(c==null||c==='')return'';const o=typeof c==='object'?c:{v:c},ref=colL(ci+1)+(ri+1),st=o.s?` s="${o.s}"`:'';return typeof o.v==='number'?`<c r="${ref}"${st}><v>${o.v}</v></c>`:`<c r="${ref}"${st} t="s"><v>${sx(String(o.v))}</v></c>`}).join('');return cs?`<row r="${ri+1}">${cs}</row>`:''}).join('');
+  files.push([`xl/worksheets/sheet${i+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"${i?'':' tabSelected="1"'}>${sh.freeze?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':''}</sheetView></sheetViews>${sh.cols?`<cols>${sh.cols.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:''}<sheetData>${body}</sheetData>${sh.filter?`<autoFilter ref="${sh.filter}"/>`:''}</worksheet>`])});
+ const fills=codes.map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${CODES[c][1].slice(1)}"/><bgColor indexed="64"/></patternFill></fill>`).join(''),
+ xfs=codes.map((c,k)=>`<xf numFmtId="0" fontId="0" fillId="${k+2}" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>`).join('');
+ const lead=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>`],
+ ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RN}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="${RN}"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+ ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${RN}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${n+1}" Type="${RN}/styles" Target="styles.xml"/><Relationship Id="rId${n+2}" Type="${RN}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`],
+ ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="${codes.length+2}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fills}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${codes.length+3}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>${xfs}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]];
+ const sstXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="${NS}" count="${sst.length}" uniqueCount="${sst.length}">${sst.map(t=>`<si><t xml:space="preserve">${xe(t)}</t></si>`).join('')}</sst>`;
+ return zipBlob([...lead,...files,['xl/sharedStrings.xml',sstXml]])}
+function buildXlsx(){const y=S.year,nl=LANG==='nl',T=x=>nl?I18N.t(x):x,codes=Object.keys(CODES),xf=c=>3+codes.indexOf(c),ser=d=>(U(d)-Date.UTC(1899,11,30))/864e5,
+ L=nl?{d:'Gegevens',s:'Overzicht',h:'Feestdagen',tech:'Technicus',lang:'Taal',role:'Rol',date:'Datum',wk:'Week',code:'Code',lab:'Omschrijving',hd:'Halve dagen',tot:'Totaal perm.',name:'Naam'}:{d:'Données',s:'Synthèse',h:'Jours fériés',tech:'Technicien',lang:'Langue',role:'Rôle',date:'Date',wk:'Semaine',code:'Code',lab:'Libellé',hd:'Demi-journées',tot:'Total perms',name:'Nom'},
+ put=(R,r,c,v)=>{(R[r-1]??=[])[c-1]=v},byId=Object.fromEntries(S.techs.map(t=>[t.id,t])),techs=S.techs.filter(t=>t.active),used=new Set(),
+ sn2=nm=>{let b=nm.replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28)||'Feuille',x=b,i=2;while(used.has(x.toLowerCase()))x=b+' '+i++;used.add(x.toLowerCase());return x},
+ H=(R,a)=>a.forEach((x,i)=>put(R,1,i+1,{v:x,s:1})),sheets=[];
+ const ent=[...S.ent].map(([k,c])=>{const[i,d]=k.split('|');return{t:byId[i],d,c}}).filter(e=>e.t&&e.d.startsWith(''+y)&&CODES[e.c]).sort((a,b)=>a.t.name.localeCompare(b.t.name)||(a.d<b.d?-1:1));
+ let R=[];H(R,[L.tech,L.lang,L.role,L.date,L.wk,L.code,L.lab,L.hd]);ent.forEach((e,i)=>[e.t.name,e.t.language,e.t.role,{v:ser(e.d),s:2},wk(e.d),e.c,T(CODES[e.c][0]),e.c==='AM'||e.c==='PM'?1:e.c==='ALL'?2:0].forEach((v,j)=>put(R,i+2,j+1,v)));
+ sheets.push({name:sn2(L.d),rows:R,freeze:1,filter:'A1:H'+(ent.length+1),cols:[24,8,12,12,9,7,22,14]});
+ R=[];H(R,[L.tech,L.lang,L.role,...codes,L.tot,L.hd]);
+ techs.forEach((t,i)=>{const n=Object.fromEntries(codes.map(c=>[c,0]));for(const[k,c]of S.ent){const[id,d]=k.split('|');if(id===t.id&&CODES[c]&&d.startsWith(''+y)&&dow(d)<5&&!S.hol.has(d))n[c]++}
+  [t.name,t.language,t.role,...codes.map(c=>n[c]),n.AM+n.PM+n.ALL,n.AM+n.PM+2*n.ALL].forEach((v,j)=>put(R,i+2,j+1,v))});
+ sheets.push({name:sn2(L.s),rows:R,freeze:1,cols:[24,8,12,...codes.map(()=>6),12,14]});
+ R=[];H(R,[L.date,L.lab]);[...S.hol].filter(([d])=>d.startsWith(''+y)).sort().forEach(([d,l],i)=>{put(R,i+2,1,{v:ser(d),s:2});put(R,i+2,2,T(l))});
+ sheets.push({name:sn2(L.h),rows:R,freeze:1,cols:[12,30]});
+ for(const t of techs){const R=[];put(R,1,1,{v:'Permanences '+y,s:1});put(R,2,3,L.name);put(R,2,4,t.name);put(R,3,3,L.lang);put(R,3,4,t.language);put(R,4,3,L.role);put(R,4,4,t.role);
+  let w=0;for(let m=mon(y+'-01-01');m<=y+'-12-31'&&w<56;m=add(m,7),w++){const c0=[2,9,16,23][Math.floor(w/14)],r=7+2*(w%14);put(R,r,1,'S'+wk(m));
+   for(let k=0;k<5;k++){if(w<14)put(R,6,c0+k,{v:DN[k],s:1});const d=add(m,k);put(R,r,c0+k,{v:ser(d),s:2});const c=S.ent.get(K(t.id,d));if(c&&CODES[c]&&d.startsWith(''+y))put(R,r+1,c0+k,{v:c,s:xf(c)})}}
+  for(const c0 of[2,9,16,23])for(let k=0;k<5;k++)put(R,6,c0+k,{v:DN[k],s:1});
+  sheets.push({name:sn2(t.name),rows:R,cols:[8]})}
+ return xlsxBook(sheets)}
+const expCard=()=>`<div class=card><b>Exporter les données</b><p class=mut>Télécharge un classeur Excel de l'année affichée : les saisies (une ligne par jour), la synthèse, les jours fériés et une feuille par personne, au même format que l'import.</p><button class="b p" data-a=xexp>Télécharger le classeur Excel</button></div>`;
 function swCard(){if(S.mode!=='sb'||!S.me)return'';const m=S.me.id,tn=i=>esc(S.techs.find(t=>t.id===i)?.name||'?'),sw=S.swaps||[],
  lab=x=>`${tn(x.from_tech)} ↔ ${tn(x.to_tech)} : ${S.ent.get(K(x.from_tech,x.date_from))||''} du ${fd(x.date_from)}${x.date_to?` contre ${fd(x.date_to)}`:' (cession)'}`,
  row=(x,b)=>`<div class=row style="cursor:default"><span>${lab(x)}</span><span>${b}</span></div>`,y=(x,v,l,c)=>`<button class="b ${c}" data-a=swa data-id=${x.id} data-y=${v}>${l}</button>`;
@@ -201,6 +244,7 @@ function vAdmin(){if(!mgr())return'<p class=mut>Réservé aux responsables.</p>'
  const sel=(v,o)=>o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
  const acc=t=>S.mode!=='sb'?'':`<td>${!t.email?'—':(S.acc||new Set()).has(t.email.toLowerCase())?`✔ <button class=b data-a=rspw data-id="${t.id}">Réinitialiser le mot de passe</button>`:`<button class="b p" data-a=mkuser data-id="${t.id}">Créer l'accès</button>`}</td>`;
  return`<div class=card><b>Minimums par jour</b><div class=bar style="margin-top:8px">AM <input type=number min=0 style="width:60px" value=${S.set.min_am} data-a=set data-k=min_am> PM <input type=number min=0 style="width:60px" value=${S.set.min_pm} data-a=set data-k=min_pm></div></div>
+ ${expCard()}
  ${impCard()}
  <div class=card><b>Confidentialité</b><div class=bar style="margin-top:8px"><label><input type=checkbox data-a=showabs ${S.set.show_absence_reasons===true?'checked':''}> Afficher à toute l'équipe les motifs d'absence (congé, maladie, syndicat)</label></div><p class=mut>Désactivé par défaut : les autres techniciens voient seulement « Abs. ».</p></div>
  <div class=card><b>Apparence</b><div class=bar style="margin-top:8px">Palette de couleurs pour toute l'équipe <select data-a=palsel><option value=brand ${TH.pal==='brand'?'selected':''}>Logo</option><option value=default ${TH.pal==='default'?'selected':''}>Classique</option></select></div></div>
@@ -264,6 +308,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k==='kiosk'){S.view='display';history.replaceState(null,'','#affichage');render()}
  else if(k==='kexit'){S.view='week';history.replaceState(null,'',location.pathname+location.search);if(document.fullscreenElement)document.exitFullscreen();render()}
  else if(k==='kfs'){document.documentElement.requestFullscreen?.()}
+ else if(k==='xexp'){if(mgr()){try{const b=buildXlsx(),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='permanences-'+S.year+'.xlsx';l.click();toast('Export terminé')}catch(err){toast('Erreur : '+(err.message||err))}}}
  else if(k==='impgo'){await doImport()}
  else if(k==='impno'){S.imp=null;render()}
  else if(k==='help'){S.help=!S.help;render()}
