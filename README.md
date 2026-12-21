@@ -21,3 +21,4 @@ Droits : chacun modifie ses propres jours ; les responsables modifient tout. L'a
 ## Import et affichage
 - **Import Excel** (Administration) : charge un classeur au format Calendar_2027.xlsm (une feuille par personne). Aperçu avant import ; les week-ends et jours fériés sont ignorés.
 - **Affichage** : bouton « Affichage » (ou adresse `…/#affichage`) pour projeter qui est de permanence aujourd'hui. Utilisez pour l'écran un compte non administrateur dédié.
+- **Export Excel** (Administration) : classeur .xlsx de l'année affichée (données, synthèse, jours fériés, une feuille par personne). Les feuilles par personne peuvent être réimportées.

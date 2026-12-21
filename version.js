@@ -1,5 +1,6 @@
-self.APP_VERSION = '1.11.0';
+self.APP_VERSION = '1.12.0';
 self.CHANGELOG = [
+ {v:'1.12.0', d:'2026-12-20', n:['Administration : export Excel (.xlsx) de l\'année affichée — données, synthèse, jours fériés et une feuille par personne au format de l\'import']},
  {v:'1.11.0', d:'2026-12-19', n:['Administration : import d\'un classeur Excel au format Calendar_2027.xlsm (aperçu, correspondance des noms, option d\'écrasement)','Mode affichage : écran « Qui est de permanence » à projeter (bouton Affichage, ou adresse #affichage), plein écran, actualisation automatique']},
  {v:'1.10.0', d:'2026-12-18', n:['Administration : possibilité de masquer des personnes de la vue Semaine (case « Masquer (Semaine) »), avec option d\'affichage pour les administrateurs (migration 1.10)']},
  {v:'1.9.0', d:'2026-12-18', n:['Vue Semaine : ma ligne et aujourd\'hui en surbrillance, filtres (rôle, langue, nom), cartes par jour sur téléphone','Mon calendrier : synthèse personnelle, prochaines permanences, export Outlook (.ics)','Aide intégrée FR/NL et visite guidée à la première connexion','Confidentialité : motifs d\'absence (congé, maladie, syndicat) masqués aux non-administrateurs, réglage dans Administration (migration 1.9)']},

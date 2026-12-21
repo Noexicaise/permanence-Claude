@@ -2,6 +2,9 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.12.0 (2026-12-20)
+- Administration : export Excel (.xlsx) de l'année affichée — données, synthèse, jours fériés et une feuille par personne au format de l'import
+
 ## 1.11.0 (2026-12-19)
 - Administration : import d'un classeur Excel au format Calendar_2027.xlsm (aperçu, correspondance des noms, option d'écrasement)
 - Mode affichage : écran « Qui est de permanence » à projeter (bouton Affichage, ou adresse #affichage), plein écran, actualisation automatique
