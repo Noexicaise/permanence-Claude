@@ -2,6 +2,10 @@
 
 Pour publier : modifier version.js (APP_VERSION + CHANGELOG) ; les navigateurs se mettent à jour automatiquement.
 
+## 1.13.0 (2026-12-22)
+- Teams : message quotidien à 8 h (permanence du jour, couverture, manques des 7 prochains jours) via un flux Workflows, interrupteur et test dans Administration (migration 1.13)
+- Écran Affichage utilisable comme onglet Teams (boutons masqués dans un cadre intégré)
+
 ## 1.12.0 (2026-12-20)
 - Administration : export Excel (.xlsx) de l'année affichée — données, synthèse, jours fériés et une feuille par personne au format de l'import
 

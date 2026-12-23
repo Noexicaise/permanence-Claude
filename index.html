@@ -168,7 +168,7 @@ function vDisplay(){const td=today(),now=new Date(),cur=now.getHours()*60+now.ge
  lg=x=>{const t=U(x).toLocaleDateString(LANG==='nl'?'nl-BE':'fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});return t[0].toUpperCase()+t.slice(1)},c=cov(day),
  half=(k,lab,min)=>{const a=c[k.toLowerCase()];return`<div class="kcard ${day===td&&cur===k?'now':''} ${a.length<min?'kgap':''}"><div class=klab>${lab} <span class=mut>${a.length}/${min}</span> ${pips(a.length,min)}</div>${a.map(n=>`<div class=kname>${esc(sn(n))}</div>`).join('')||'<div class="kname mut">Personne de planifié</div>'}</div>`},
  up=[];let y=day;for(let i=0;i<4;i++){y=nxt(y);up.push(y)}
- return`<div class=kiosk><div class=kbar><div><div class=ktitle>Qui est de permanence</div><div class=kclock>${p2(now.getHours())}:${p2(now.getMinutes())}</div><div class=kdate>${lg(td)}</div></div><div class=bar><button class=b data-a=kfs>Plein écran</button><button class=b data-a=kexit>Quitter</button></div></div>
+ return`<div class=kiosk><div class=kbar><div><div class=ktitle>Qui est de permanence</div><div class=kclock>${p2(now.getHours())}:${p2(now.getMinutes())}</div><div class=kdate>${lg(td)}</div></div>${self!==top?'':'<div class=bar><button class=b data-a=kfs>Plein écran</button><button class=b data-a=kexit>Quitter</button></div>'}</div>
  ${day!==td?`<div class=kcard><b>${S.hol.has(td)?'Jour férié :':'Week-end'}</b> ${S.hol.has(td)?esc(S.hol.get(td)):''} · <span class=mut>Prochain jour ouvré :</span> <b>${lg(day)}</b></div>`:''}
  <div class=kcols>${half('AM','Matin',S.set.min_am)}${half('PM','Après-midi',S.set.min_pm)}</div>
  <div class=kcard><b>Prochains jours</b>${up.map(x=>{const q=cov(x);return`<div class=pc><span>${fd(x)}</span><span>AM ${esc(q.am.map(sn).join(', '))||'—'} · PM ${esc(q.pm.map(sn).join(', '))||'—'}</span></div>`}).join('')}</div></div>`}
@@ -214,6 +214,7 @@ function buildXlsx(){const y=S.year,nl=LANG==='nl',T=x=>nl?I18N.t(x):x,codes=Obj
   for(const c0 of[2,9,16,23])for(let k=0;k<5;k++)put(R,6,c0+k,{v:DN[k],s:1});
   sheets.push({name:sn2(t.name),rows:R,cols:[8]})}
  return xlsxBook(sheets)}
+const teamsCard=()=>S.mode!=='sb'?'':`<div class=card><b>Teams</b><div class=bar style="margin-top:8px"><label><input type=checkbox data-a=teamson ${S.set.teams_enabled===true?'checked':''}> Envoyer chaque matin (8 h) le message « Qui est de permanence » dans Teams</label><button class=b data-a=teamstest>Envoyer un message de test</button></div><p class=mut>Le message ne contient que les noms de permanence et les manques de couverture, jamais les motifs d'absence. L'adresse du webhook se configure dans la base (voir README).</p></div>`;
 const expCard=()=>`<div class=card><b>Exporter les données</b><p class=mut>Télécharge un classeur Excel de l'année affichée : les saisies (une ligne par jour), la synthèse, les jours fériés et une feuille par personne, au même format que l'import.</p><button class="b p" data-a=xexp>Télécharger le classeur Excel</button></div>`;
 function swCard(){if(S.mode!=='sb'||!S.me)return'';const m=S.me.id,tn=i=>esc(S.techs.find(t=>t.id===i)?.name||'?'),sw=S.swaps||[],
  lab=x=>`${tn(x.from_tech)} ↔ ${tn(x.to_tech)} : ${S.ent.get(K(x.from_tech,x.date_from))||''} du ${fd(x.date_from)}${x.date_to?` contre ${fd(x.date_to)}`:' (cession)'}`,
@@ -244,6 +245,7 @@ function vAdmin(){if(!mgr())return'<p class=mut>Réservé aux responsables.</p>'
  const sel=(v,o)=>o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
  const acc=t=>S.mode!=='sb'?'':`<td>${!t.email?'—':(S.acc||new Set()).has(t.email.toLowerCase())?`✔ <button class=b data-a=rspw data-id="${t.id}">Réinitialiser le mot de passe</button>`:`<button class="b p" data-a=mkuser data-id="${t.id}">Créer l'accès</button>`}</td>`;
  return`<div class=card><b>Minimums par jour</b><div class=bar style="margin-top:8px">AM <input type=number min=0 style="width:60px" value=${S.set.min_am} data-a=set data-k=min_am> PM <input type=number min=0 style="width:60px" value=${S.set.min_pm} data-a=set data-k=min_pm></div></div>
+ ${teamsCard()}
  ${expCard()}
  ${impCard()}
  <div class=card><b>Confidentialité</b><div class=bar style="margin-top:8px"><label><input type=checkbox data-a=showabs ${S.set.show_absence_reasons===true?'checked':''}> Afficher à toute l'équipe les motifs d'absence (congé, maladie, syndicat)</label></div><p class=mut>Désactivé par défaut : les autres techniciens voient seulement « Abs. ».</p></div>
@@ -308,6 +310,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k==='kiosk'){S.view='display';history.replaceState(null,'','#affichage');render()}
  else if(k==='kexit'){S.view='week';history.replaceState(null,'',location.pathname+location.search);if(document.fullscreenElement)document.exitFullscreen();render()}
  else if(k==='kfs'){document.documentElement.requestFullscreen?.()}
+ else if(k==='teamstest'){const r=await run(sb.rpc('admin_teams_test'));if(r)toast(r.data==='message envoyé'?'Message de test envoyé dans Teams':r.data)}
  else if(k==='xexp'){if(mgr()){try{const b=buildXlsx(),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='permanences-'+S.year+'.xlsx';l.click();toast('Export terminé')}catch(err){toast('Erreur : '+(err.message||err))}}}
  else if(k==='impgo'){await doImport()}
  else if(k==='impno'){S.imp=null;render()}
@@ -347,6 +350,7 @@ document.addEventListener('change',async e=>{const a=e.target.closest('[data-a]'
  else if(k==='xfile'){const f=a.files&&a.files[0];if(f){try{S.imp={sheets:await readXlsx(f),ow:false,mk:true}}catch(err){S.imp=null;toast('Erreur : '+(err.message||err))}render()}}
  else if(k==='impow'){S.imp.ow=v;render()}
  else if(k==='impmk'){S.imp.mk=v;render()}
+ else if(k==='teamson'){if(mgr()){await db.setting('teams_enabled',v);render()}}
  else if(k==='frole'){S.f.role=v;render()}
  else if(k==='flang'){S.f.lang=v;render()}
  else if(k==='showabs'){if(mgr()){await db.setting('show_absence_reasons',v);render()}}

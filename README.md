@@ -22,3 +22,9 @@ Droits : chacun modifie ses propres jours ; les responsables modifient tout. L'a
 - **Import Excel** (Administration) : charge un classeur au format Calendar_2027.xlsm (une feuille par personne). Aperçu avant import ; les week-ends et jours fériés sont ignorés.
 - **Affichage** : bouton « Affichage » (ou adresse `…/#affichage`) pour projeter qui est de permanence aujourd'hui. Utilisez pour l'écran un compte non administrateur dédié.
 - **Export Excel** (Administration) : classeur .xlsx de l'année affichée (données, synthèse, jours fériés, une feuille par personne). Les feuilles par personne peuvent être réimportées.
+
+## Teams
+1. **Flux** : dans Teams, canal → « … » → Workflows → modèle « Post to a channel when a webhook request is received ». Copiez l'adresse (URL) du webhook. Ajoutez un co-propriétaire au flux (Power Automate → Mes flux), sinon il s'arrête si son propriétaire quitte l'organisation.
+2. **Supabase** : activez les extensions `pg_cron` et `pg_net` (Database → Extensions), exécutez `supabase/migration_1.13.sql`, puis les deux `insert into app_secrets` en commentaire à la fin du fichier (adresse du webhook et adresse du site).
+3. **Administration** : cochez « Envoyer chaque matin… » et testez avec « Envoyer un message de test ».
+4. **Onglet Teams** (facultatif) : canal → « + » → Site web → `https://<votre-site>/#affichage`.

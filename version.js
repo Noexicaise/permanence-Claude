@@ -1,5 +1,6 @@
-self.APP_VERSION = '1.12.0';
+self.APP_VERSION = '1.13.0';
 self.CHANGELOG = [
+ {v:'1.13.0', d:'2026-12-22', n:['Teams : message quotidien à 8 h (permanence du jour, couverture, manques des 7 prochains jours) via un flux Workflows, interrupteur et test dans Administration (migration 1.13)','Écran Affichage utilisable comme onglet Teams (boutons masqués dans un cadre intégré)']},
  {v:'1.12.0', d:'2026-12-20', n:['Administration : export Excel (.xlsx) de l\'année affichée — données, synthèse, jours fériés et une feuille par personne au format de l\'import']},
  {v:'1.11.0', d:'2026-12-19', n:['Administration : import d\'un classeur Excel au format Calendar_2027.xlsm (aperçu, correspondance des noms, option d\'écrasement)','Mode affichage : écran « Qui est de permanence » à projeter (bouton Affichage, ou adresse #affichage), plein écran, actualisation automatique']},
  {v:'1.10.0', d:'2026-12-18', n:['Administration : possibilité de masquer des personnes de la vue Semaine (case « Masquer (Semaine) »), avec option d\'affichage pour les administrateurs (migration 1.10)']},
